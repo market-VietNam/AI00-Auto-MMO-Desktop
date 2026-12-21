@@ -1,16 +1,17 @@
 """Single-user offline fixture UI. No platform access."""
 import tkinter as tk
-from tkinter import ttk, filedialog
+from tkinter import ttk, filedialog, messagebox
 import threading, queue, sqlite3, shutil, pathlib, hashlib, os
 from contextlib import closing
 from ai00 import audio_cache, cached_tts, local_media
 from ai00.security import Principal
 from ai00.safe_output import save_video
+from ai00.profit_risk import assess
 
 def main():
     root=tk.Tk()
     root.title("AI Auto MMO - Offline")
-    root.geometry("620x360")
+    root.geometry("620x480")
     frame=ttk.Frame(root,padding=20)
     frame.pack(fill="both",expand=True)
     status=tk.StringVar(value="Ready / manual review only")
@@ -22,6 +23,23 @@ def main():
     events=queue.Queue()
     stop=threading.Event()
     worker=None
+    def manage_cache(delete=False):
+        if worker is not None and worker.is_alive():
+            return
+        if delete and not messagebox.askyesno("Cache","Clear fixture workspace audio?"):
+            return
+        try:
+            directory=pathlib.Path(os.environ.get("LOCALAPPDATA") or pathlib.Path.home()/".cache")/"AI00"/"fixture"
+            directory.mkdir(parents=True,exist_ok=True)
+            with closing(sqlite3.connect(directory/"audio.sqlite3",timeout=1)) as db:
+                audio_cache.initialize(db)
+                p=Principal(frozenset(["fixture"]))
+                if delete:
+                    audio_cache.clear(db,p,"fixture")
+                info=audio_cache.usage(db,p,"fixture")
+            status.set("Cache: %s entries / %s bytes"%(info["entries"],info["payload_bytes"]))
+        except Exception as exc:
+            status.set(type(exc).__name__)
     def work(target):
         try:
             def fence():
@@ -74,6 +92,10 @@ def main():
     generate.pack(pady=10)
     ttk.Button(frame,text="Stop",command=stop.set).pack()
     ttk.Label(frame,text="Persistent fixture cache: 32 MiB audio payload limit").pack(pady=8)
+    ttk.Button(frame,text="Cache usage",command=manage_cache).pack()
+    ttk.Button(frame,text="Clear fixture cache",command=lambda:manage_cache(True)).pack()
+    assessment=assess(None,None,complete=False,risk_clear=False,sample_sufficient=False)
+    ttk.Label(frame,text="Profit: unverified | Risk: paused | Manual review required").pack(pady=8)
     root.protocol("WM_DELETE_WINDOW",close)
     root.after(100,poll)
     root.mainloop()
