@@ -1,5 +1,6 @@
 import sqlite3
 import time
+from datetime import datetime, timezone
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,7 +16,7 @@ class HueyConsumerTests(unittest.TestCase):
                 initialize(db)
                 enqueue(db,"demo","job")
             huey = build(str(Path(tmp)/"huey.db"),ledger,lambda task: True)
-            for task in huey.read_periodic():
+            for task in huey.read_periodic(datetime.now(timezone.utc)):
                 huey.enqueue(task)
             consumer = huey.create_consumer(workers=1,worker_type="thread",periodic=False)
             consumer.start()
