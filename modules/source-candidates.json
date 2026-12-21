@@ -8,7 +8,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/langchain-ai/langgraph/commit/88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e"
+      "upstream_commit_url": "https://github.com/langchain-ai/langgraph/commit/88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e"
     },
     {
       "repository": "market-VietNam/AI01-Task-Scheduler",
@@ -17,7 +20,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/coleifer/huey/commit/3646aaa4783688a3d2a14d1c72ef734bca49a16d"
+      "upstream_commit_url": "https://github.com/coleifer/huey/commit/3646aaa4783688a3d2a14d1c72ef734bca49a16d",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "3646aaa4783688a3d2a14d1c72ef734bca49a16d"
     },
     {
       "repository": "market-VietNam/AI01-Model-Gateway",
@@ -26,7 +32,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/BerriAI/litellm/commit/983fc5b9993a58b0cde761b90b2ab597ee89aadf"
+      "upstream_commit_url": "https://github.com/BerriAI/litellm/commit/983fc5b9993a58b0cde761b90b2ab597ee89aadf",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "ahead",
+      "upstream_merge_base": "983fc5b9993a58b0cde761b90b2ab597ee89aadf"
     },
     {
       "repository": "market-VietNam/AI01-Shared-Memory",
@@ -35,7 +44,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/mem0ai/mem0/commit/01e71093f862b7a76d83384433f7be3a955da06e"
+      "upstream_commit_url": "https://github.com/mem0ai/mem0/commit/01e71093f862b7a76d83384433f7be3a955da06e",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "01e71093f862b7a76d83384433f7be3a955da06e"
     },
     {
       "repository": "market-VietNam/AI01-Security-Observability",
@@ -44,7 +56,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/langfuse/langfuse/commit/5a6abab3e5a867f7d2dc94ac68964fdd7b675933"
+      "upstream_commit_url": "https://github.com/langfuse/langfuse/commit/5a6abab3e5a867f7d2dc94ac68964fdd7b675933",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "ahead",
+      "upstream_merge_base": "5a6abab3e5a867f7d2dc94ac68964fdd7b675933"
     },
     {
       "repository": "market-VietNam/AI02-Web-Search",
@@ -53,7 +68,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/searxng/searxng/commit/7338ddb4683a620c534c4803b7c29dc091949131"
+      "upstream_commit_url": "https://github.com/searxng/searxng/commit/7338ddb4683a620c534c4803b7c29dc091949131",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "7338ddb4683a620c534c4803b7c29dc091949131"
     },
     {
       "repository": "market-VietNam/AI02-Web-Extraction",
@@ -62,7 +80,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/unclecode/crawl4ai/commit/67b33bd827ca110c171d1e28100c26c03de0946f"
+      "upstream_commit_url": "https://github.com/unclecode/crawl4ai/commit/67b33bd827ca110c171d1e28100c26c03de0946f",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "67b33bd827ca110c171d1e28100c26c03de0946f"
     },
     {
       "repository": "market-VietNam/AI07-Browser-Automation",
@@ -71,7 +92,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/microsoft/playwright/commit/9620689a07e646d9f503cb6d9da0cd505fff17df"
+      "upstream_commit_url": "https://github.com/microsoft/playwright/commit/9620689a07e646d9f503cb6d9da0cd505fff17df",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "9620689a07e646d9f503cb6d9da0cd505fff17df"
     },
     {
       "repository": "market-VietNam/AI02-Data-Connector",
@@ -80,7 +104,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/psf/requests/commit/76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+      "upstream_commit_url": "https://github.com/psf/requests/commit/76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
     },
     {
       "repository": "market-VietNam/AI02-Trend-Research",
@@ -89,7 +116,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/flack0x/trendspyg/commit/9f07b2573e7287df85df9202da206569024723e9"
+      "upstream_commit_url": "https://github.com/flack0x/trendspyg/commit/9f07b2573e7287df85df9202da206569024723e9",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "9f07b2573e7287df85df9202da206569024723e9"
     },
     {
       "repository": "market-VietNam/Auto-Research-in-sleep",
@@ -98,7 +128,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/commit/444b81d177284fd763db28c91db8f297952b0915"
+      "upstream_commit_url": "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/commit/444b81d177284fd763db28c91db8f297952b0915",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "444b81d177284fd763db28c91db8f297952b0915"
     },
     {
       "repository": "market-VietNam/AI02-Customer-Competitor-Insight",
@@ -107,7 +140,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/MaartenGr/BERTopic/commit/9036123c97aaa9a6cc4bec4a6db1a7caf9209df6"
+      "upstream_commit_url": "https://github.com/MaartenGr/BERTopic/commit/9036123c97aaa9a6cc4bec4a6db1a7caf9209df6",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "9036123c97aaa9a6cc4bec4a6db1a7caf9209df6"
     },
     {
       "repository": "market-VietNam/AI03-Opportunity-Scoring",
@@ -116,7 +152,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/scikit-learn/scikit-learn/commit/3426b1c6a974eff135d8a36291f96203fad0a4db"
+      "upstream_commit_url": "https://github.com/scikit-learn/scikit-learn/commit/3426b1c6a974eff135d8a36291f96203fad0a4db",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "3426b1c6a974eff135d8a36291f96203fad0a4db"
     },
     {
       "repository": "market-VietNam/AI04-Image-Production",
@@ -125,7 +164,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/Comfy-Org/ComfyUI/commit/1d52500c4fc7e10521c0dca67363dacf8f90a913"
+      "upstream_commit_url": "https://github.com/Comfy-Org/ComfyUI/commit/1d52500c4fc7e10521c0dca67363dacf8f90a913",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "1d52500c4fc7e10521c0dca67363dacf8f90a913"
     },
     {
       "repository": "market-VietNam/AI04-Vietnamese-TTS",
@@ -134,7 +176,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/pnnbao97/VieNeu-TTS/commit/a7dc51b5fb306b415216a9064e71dbaff2d2bc3e"
+      "upstream_commit_url": "https://github.com/pnnbao97/VieNeu-TTS/commit/a7dc51b5fb306b415216a9064e71dbaff2d2bc3e",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "a7dc51b5fb306b415216a9064e71dbaff2d2bc3e"
     },
     {
       "repository": "market-VietNam/AI04-Video-Editor",
@@ -143,7 +188,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/FFmpeg/FFmpeg/commit/7c3d05a81087aa81825f67b877fa7b297626926d"
+      "upstream_commit_url": "https://github.com/FFmpeg/FFmpeg/commit/7c3d05a81087aa81825f67b877fa7b297626926d",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "ahead",
+      "upstream_merge_base": "7c3d05a81087aa81825f67b877fa7b297626926d"
     },
     {
       "repository": "market-VietNam/AI04-Subtitle-Generator",
@@ -152,7 +200,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/SYSTRAN/faster-whisper/commit/619594221564e7928c830db85773aa407a047dcc"
+      "upstream_commit_url": "https://github.com/SYSTRAN/faster-whisper/commit/619594221564e7928c830db85773aa407a047dcc",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "619594221564e7928c830db85773aa407a047dcc"
     },
     {
       "repository": "market-VietNam/AI05-Compliance-Quality-Gate",
@@ -161,7 +212,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/guardrails-ai/guardrails/commit/06d0ff2c5f9bcb493d976b76f885e37e41ce845d"
+      "upstream_commit_url": "https://github.com/guardrails-ai/guardrails/commit/06d0ff2c5f9bcb493d976b76f885e37e41ce845d",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "06d0ff2c5f9bcb493d976b76f885e37e41ce845d"
     },
     {
       "repository": "market-VietNam/AI08-Profit-Analytics",
@@ -170,7 +224,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/duckdb/duckdb/commit/abdae2df1784f910f5ddc31ad0db7cddfdb25f72"
+      "upstream_commit_url": "https://github.com/duckdb/duckdb/commit/abdae2df1784f910f5ddc31ad0db7cddfdb25f72",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "abdae2df1784f910f5ddc31ad0db7cddfdb25f72"
     },
     {
       "repository": "market-VietNam/AI08-Experiment-Optimization",
@@ -179,7 +236,10 @@
       "provenance_verified": false,
       "approved": false,
       "upstream_commit_lookup_verified": true,
-      "upstream_commit_url": "https://github.com/optuna/optuna/commit/9fa7c90e431008144a828c90b4e09c5a347df06e"
+      "upstream_commit_url": "https://github.com/optuna/optuna/commit/9fa7c90e431008144a828c90b4e09c5a347df06e",
+      "upstream_head_ancestry_verified": true,
+      "upstream_compare_status": "identical",
+      "upstream_merge_base": "9fa7c90e431008144a828c90b4e09c5a347df06e"
     }
   ]
 }
