@@ -29,6 +29,7 @@ class WorkerSupervisorTests(unittest.TestCase):
         from ai00 import dispatch
         before={p.pid for p in mp.active_children()}
         observed=[]
+        exits=[]
         with closing(sqlite3.connect(":memory:")) as db:
             dispatch.initialize(db)
             dispatch.set_stopped(db,False)
@@ -42,6 +43,7 @@ class WorkerSupervisorTests(unittest.TestCase):
             from unittest.mock import patch
             with patch('ai00.worker_supervisor._mock_worker', _slow_mock):
                 with self.assertRaises(PermissionError):
-                    run_supervised({"store_id":"shop"},fence)
+                    run_supervised({"store_id":"shop"},fence,on_exit=lambda:exits.append(True))
+            self.assertEqual(exits,[True])
             self.assertTrue(observed)
             self.assertFalse(set(observed) & {p.pid for p in mp.active_children()})
