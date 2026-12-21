@@ -15,3 +15,19 @@ class AudioCacheTests(unittest.TestCase):
             cache_key(p,"c",**args)
         with self.assertRaises(ValueError):
             cache_key(p,"a",**dict(args,model_digest="unknown"))
+
+    def test_storage(self):
+        import sqlite3
+        from ai00 import audio_cache as c
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            c.initialize(db)
+            p=Principal(frozenset(["a","b"]))
+            args=dict(text="Xin chao",model_digest="a"*64,voice_digest="b"*64,settings={"sample_rate":24000,"speed_percent":100})
+            self.assertIsNone(c.get(db,p,"a",**args))
+            c.put(db,p,"a",b"fixture",**args)
+            c.put(db,p,"a",b"fixture",**args)
+            self.assertEqual(c.get(db,p,"a",**args),b"fixture")
+            self.assertIsNone(c.get(db,p,"b",**args))
+            with self.assertRaises(ValueError):
+                c.put(db,p,"a",b"changed",**args)
