@@ -1,0 +1,2 @@
+# A04 local evidence PoC
+SQLite standard library, scoped by store_id, immutable evidence IDs, UTC ingestion timestamp, public HTTPS source, bounded JSON. No new dependency. Ingestion timestamp is not source publication time. Caller must authorize store scope and redact payload; no credential or personal data permitted. Not a security boundary against arbitrary database access. Foreign keys must be enabled on every connection. Backup, migration, retention, encryption and orchestration wiring remain pending. Run test_memory with src and tests on PYTHONPATH. No live data.
