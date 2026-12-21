@@ -40,9 +40,8 @@ jobs:
         shell: bash
         run: |
           python -m pip install --only-binary=:all: pip-audit==2.10.1
-          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report resolved.json langgraph==1.3.5 langgraph-checkpoint-sqlite==3.2.0 langgraph-checkpoint==4.4.1 huey==3.5.5
-          python -c "import json; from pathlib import Path; d=json.loads(Path('resolved.json').read_text(encoding='utf-8')); Path('resolved.lock').write_text(''.join(x['metadata']['name']+'=='+x['metadata']['version']+' --hash=sha256:'+x['download_info']['archive_info']['hashes']['sha256']+chr(10) for x in d['install']),encoding='utf-8')"
-          if [ "$RUNNER_OS" = Linux ]; then cp ci/ubuntu-py312.lock resolved.lock; fi
+          python -c "import sys; assert sys.version_info[:2] == (3,12), sys.version"
+          if [ "$RUNNER_OS" = Linux ]; then cp ci/ubuntu-py312.lock resolved.lock; else cp ci/windows-py312.lock resolved.lock; fi
           cat resolved.lock
           python -m pip_audit -r resolved.lock --require-hashes --disable-pip
           python -m pip install --require-hashes --only-binary=:all: -r resolved.lock
