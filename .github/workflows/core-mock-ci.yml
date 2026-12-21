@@ -54,6 +54,8 @@ jobs:
           "$audit" -m pip_audit -r resolved.lock --require-hashes --disable-pip
           "$app" -m pip install --require-hashes --only-binary=:all: -r resolved.lock
           "$app" -m pip check
+          "$app" scripts/installed_sbom.py installed-core-sbom.json
+          cat installed-core-sbom.json
       - name: Integration and consumer tests
         shell: bash
         env:
