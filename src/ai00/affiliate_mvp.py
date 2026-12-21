@@ -18,3 +18,28 @@ def draft(product):
             "script":f"Bạn đang tìm hiểu {name}? Hãy xem thông tin và giá hiện tại tại trang sản phẩm. Kiểm tra đánh giá và điều kiện mua trước khi quyết định.",
             "disclosure":"Nội dung có thể chứa liên kết tiếp thị liên kết.",
             "status":"manual_review","publish_allowed":False}
+
+def research_batch(products, now):
+    """Rank manually collected evidence, not predicted sales or verified facts."""
+    if now.tzinfo is None:
+        raise ValueError("timezone required")
+    results=[]
+    for product in products:
+        item=draft(product)
+        observed=datetime.fromisoformat(item["observed_at"])
+        age=(now-observed).total_seconds()
+        if age<0:
+            raise ValueError("future evidence")
+        score=0
+        if age<=86400:
+            score+=40
+        elif age<=7*86400:
+            score+=20
+        if item["price_vnd"] is not None:
+            score+=30
+        # Missing commercial evidence must not become invented revenue.
+        item.update({"evidence_score":score,"score_max":100,
+                     "opportunity_score":None,"missing":["verified commission","demand","competition"],
+                     "source_verified":False})
+        results.append(item)
+    return sorted(results,key=lambda item:item["evidence_score"],reverse=True)
