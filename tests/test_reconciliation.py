@@ -19,3 +19,21 @@ class ReconciliationTests(unittest.TestCase):
             self.assertFalse(result["verified"])
             self.assertFalse(result["external_action_allowed"])
             self.assertFalse(compare_statement(db,p,"a",dict(statement,cost_vnd=21))["matched"])
+
+    def test_transactions(self):
+        from ai00.reconciliation import compare_transactions
+        with closing(sqlite3.connect(":memory:")) as db:
+            l.initialize(db)
+            p=Principal(frozenset(["a","b"]))
+            l.record(db,p,"a","r","received",100)
+            l.record(db,p,"a","c","cost",20)
+            l.record(db,p,"b","r","received",999)
+            rows=[dict(event_id="r",kind="received",amount=100),dict(event_id="c",kind="cost",amount=20)]
+            result=compare_transactions(db,p,"a",rows)
+            self.assertEqual(result["fixture_net_vnd"],80)
+            self.assertFalse(result["verified"])
+            self.assertEqual(compare_transactions(db,p,"a",rows[:1])["extra"],["c"])
+            self.assertEqual(compare_transactions(db,p,"a",[dict(rows[0],event_id="other"),rows[1]])["missing"],["other"])
+            self.assertEqual(compare_transactions(db,p,"a",[dict(rows[0],amount=99),rows[1]])["conflicts"],["r"])
+            with self.assertRaises(ValueError):
+                compare_transactions(db,p,"a",rows+rows)
