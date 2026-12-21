@@ -1,0 +1,145 @@
+{
+  "status": "candidate_only",
+  "components": [
+    {
+      "repository": "market-VietNam/AI01-Master-Orchestrator",
+      "expected_upstream": "langchain-ai/langgraph",
+      "candidate_commit": "88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI01-Task-Scheduler",
+      "expected_upstream": "coleifer/huey",
+      "candidate_commit": "3646aaa4783688a3d2a14d1c72ef734bca49a16d",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI01-Model-Gateway",
+      "expected_upstream": "BerriAI/litellm",
+      "candidate_commit": "983fc5b9993a58b0cde761b90b2ab597ee89aadf",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI01-Shared-Memory",
+      "expected_upstream": "mem0ai/mem0",
+      "candidate_commit": "01e71093f862b7a76d83384433f7be3a955da06e",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI01-Security-Observability",
+      "expected_upstream": "langfuse/langfuse",
+      "candidate_commit": "5a6abab3e5a867f7d2dc94ac68964fdd7b675933",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI02-Web-Search",
+      "expected_upstream": "searxng/searxng",
+      "candidate_commit": "7338ddb4683a620c534c4803b7c29dc091949131",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI02-Web-Extraction",
+      "expected_upstream": "unclecode/crawl4ai",
+      "candidate_commit": "67b33bd827ca110c171d1e28100c26c03de0946f",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI07-Browser-Automation",
+      "expected_upstream": "microsoft/playwright",
+      "candidate_commit": "9620689a07e646d9f503cb6d9da0cd505fff17df",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "expected_upstream": "psf/requests",
+      "candidate_commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI02-Trend-Research",
+      "expected_upstream": "flack0x/trendspyg",
+      "candidate_commit": "9f07b2573e7287df85df9202da206569024723e9",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/Auto-Research-in-sleep",
+      "expected_upstream": "wanshuiyin/Auto-claude-code-research-in-sleep",
+      "candidate_commit": "444b81d177284fd763db28c91db8f297952b0915",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI02-Customer-Competitor-Insight",
+      "expected_upstream": "MaartenGr/BERTopic",
+      "candidate_commit": "9036123c97aaa9a6cc4bec4a6db1a7caf9209df6",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI03-Opportunity-Scoring",
+      "expected_upstream": "scikit-learn/scikit-learn",
+      "candidate_commit": "3426b1c6a974eff135d8a36291f96203fad0a4db",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI04-Image-Production",
+      "expected_upstream": "Comfy-Org/ComfyUI",
+      "candidate_commit": "1d52500c4fc7e10521c0dca67363dacf8f90a913",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI04-Vietnamese-TTS",
+      "expected_upstream": "pnnbao97/VieNeu-TTS",
+      "candidate_commit": "a7dc51b5fb306b415216a9064e71dbaff2d2bc3e",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI04-Video-Editor",
+      "expected_upstream": "FFmpeg/FFmpeg",
+      "candidate_commit": "7c3d05a81087aa81825f67b877fa7b297626926d",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI04-Subtitle-Generator",
+      "expected_upstream": "SYSTRAN/faster-whisper",
+      "candidate_commit": "619594221564e7928c830db85773aa407a047dcc",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI05-Compliance-Quality-Gate",
+      "expected_upstream": "guardrails-ai/guardrails",
+      "candidate_commit": "06d0ff2c5f9bcb493d976b76f885e37e41ce845d",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI08-Profit-Analytics",
+      "expected_upstream": "duckdb/duckdb",
+      "candidate_commit": "abdae2df1784f910f5ddc31ad0db7cddfdb25f72",
+      "provenance_verified": false,
+      "approved": false
+    },
+    {
+      "repository": "market-VietNam/AI08-Experiment-Optimization",
+      "expected_upstream": "optuna/optuna",
+      "candidate_commit": "9fa7c90e431008144a828c90b4e09c5a347df06e",
+      "provenance_verified": false,
+      "approved": false
+    }
+  ]
+}
