@@ -8,7 +8,7 @@ def _mock_worker(pipe, payload):
     finally:
         pipe.close()
 
-def run_supervised(payload, fence, timeout=10):
+def run_supervised(payload, fence, timeout=10, on_exit=None):
     """Return only after child exit and a final fence check."""
     ctx = mp.get_context("spawn")
     receiver, sender = ctx.Pipe(duplex=False)
@@ -41,5 +41,7 @@ def run_supervised(payload, fence, timeout=10):
             if child.is_alive():
                 raise RuntimeError("worker termination unconfirmed")
             child.close()
+            if on_exit is not None:
+                on_exit()
         receiver.close()
         sender.close()
