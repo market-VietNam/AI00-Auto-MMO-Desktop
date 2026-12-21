@@ -1,11 +1,11 @@
 name: Core mock CI
 on:
   push:
-    branches: [feat/integration-v01]
+    branches: [feat/integration-v01, feat/a04-shared-memory]
 permissions:
   contents: read
 concurrency:
-  group: core-mock-ci
+  group: core-mock-ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   core:
@@ -35,21 +35,30 @@ jobs:
         shell: bash
         run: |
           python --version
-          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03']); assert suite.countTestCases()==11; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03','test_memory','test_memory_access','test_security','test_dispatch','test_scheduler_gate']); assert suite.countTestCases()==18; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
       - name: Resolve candidate dependencies and audit before tests
         shell: bash
         run: |
-          python -m pip install --only-binary=:all: pip-audit==2.10.1
+          python -m venv .audit-venv
+          python -m venv .app-venv
+          if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; app=.app-venv/bin/python; else audit=.audit-venv/Scripts/python.exe; app=.app-venv/Scripts/python.exe; fi
+          if [ "$RUNNER_OS" = Linux ]; then lock=ci/audit-ubuntu-py312.lock; else lock=ci/audit-windows-py312.lock; fi
+          "$audit" -m pip install --require-hashes --only-binary=:all: -r "$lock"
+          grep '^pip==' "$lock" > pip-bootstrap.lock
+          "$app" -m pip install --require-hashes --only-binary=:all: -r pip-bootstrap.lock
+          "$audit" -m pip freeze --all
+          "$audit" -m pip_audit
           python -c "import sys; assert sys.version_info[:2] == (3,12), sys.version"
           if [ "$RUNNER_OS" = Linux ]; then cp ci/ubuntu-py312.lock resolved.lock; else cp ci/windows-py312.lock resolved.lock; fi
           cat resolved.lock
-          python -m pip_audit -r resolved.lock --require-hashes --disable-pip
-          python -m pip install --require-hashes --only-binary=:all: -r resolved.lock
-          python -m pip check
+          "$audit" -m pip_audit -r resolved.lock --require-hashes --disable-pip
+          "$app" -m pip install --require-hashes --only-binary=:all: -r resolved.lock
+          "$app" -m pip check
       - name: Integration and consumer tests
         shell: bash
         env:
           LANGGRAPH_STRICT_MSGPACK: "true"
           LANGSMITH_TRACING: "false"
         run: |
-          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer']); assert suite.countTestCases()==3; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+          if [ "$RUNNER_OS" = Linux ]; then app=.app-venv/bin/python; else app=.app-venv/Scripts/python.exe; fi
+          "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer','test_safe_consumer','test_encrypted_backup']); assert suite.countTestCases()==6; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
