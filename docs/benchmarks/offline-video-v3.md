@@ -1,0 +1,1 @@
+Reused v2 image/audio/SRT; FFmpeg font12 margin35. Render wall 4.51s CPU246% max RSS98188 KiB, 33.077007s, 782858 bytes. Full decode exit0. Frame at 10s shows three subtitle lines below illustration, Vietnamese diacritics visible. Not full pipeline benchmark or commercial quality acceptance. No network.
