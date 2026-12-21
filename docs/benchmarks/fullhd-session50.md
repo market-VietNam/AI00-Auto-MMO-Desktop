@@ -1,0 +1,2 @@
+# Session 50
+Actual Linux Python/Pillow/eSpeak/FFmpeg execution: six accented Vietnamese sentences, original geometric illustration, SRT timings from WAV frame counts, libass subtitles, 1080x1920 30fps H264 veryfast CRF20 threads2 AAC128k. ffprobe duration 30.623991s size 705744 bytes. Total elapsed including full decode 15.753115472s. Full decode exit0. Subjective voice quality and subtitle layout not verified. Standalone fixture, not production pipeline or Windows acceptance.
