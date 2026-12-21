@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "modules": [
+    {
+      "id": "A01",
+      "repository": "market-VietNam/AI01-Master-Orchestrator",
+      "status": "poc",
+      "version": null
+    },
+    {
+      "id": "A03",
+      "repository": null,
+      "status": "selection_pending",
+      "version": null
+    }
+  ],
+  "policy": {
+    "cloud_first": true,
+    "ollama_optional": true,
+    "monthly_cloud_budget_vnd": 300000,
+    "paid_enabled": false
+  }
+}
