@@ -50,3 +50,33 @@ class BoundQueueTests(unittest.TestCase):
                 self.assertEqual(seen[-1],"new")
             finally:
                 db.close()
+
+    def test_review_and_competing_switch(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"race.sqlite"
+            a=sqlite3.connect(path)
+            b=sqlite3.connect(path)
+            try:
+                for init in (stores.initialize,dispatch.initialize,w.initialize,g.initialize,initialize,q.initialize):
+                    init(a)
+                s=stores.bulk_create(a,"shop",1)[0][0]
+                p=Principal(frozenset([s]))
+                rev=w.bind(a,s,"shopee","old",str(uuid.uuid4()))
+                w.set_enabled(a,s,rev,True)
+                job=q.enqueue(a,p,s,rev,"collect")
+                claim(a,now=1)
+                claim(b,now=62)
+                w.set_enabled(a,s,rev,False)
+                with self.assertRaises(PermissionError):
+                    q.switch(b,p,s,rev,"tiktok","new",str(uuid.uuid4()))
+                with self.assertRaises(PermissionError):
+                    q.resolve_review(b,Principal(frozenset()),s,job)
+                q.resolve_review(b,p,s,job)
+                new=q.switch(a,p,s,rev,"tiktok","new",str(uuid.uuid4()))
+                with self.assertRaises(PermissionError):
+                    q.switch(b,p,s,rev,"shopee","wrong",str(uuid.uuid4()))
+                self.assertEqual(w.read(b,s,new)[1],"new")
+                self.assertEqual(b.execute("SELECT state FROM jobs WHERE id=?",(job,)).fetchone()[0],"failed")
+            finally:
+                a.close()
+                b.close()
