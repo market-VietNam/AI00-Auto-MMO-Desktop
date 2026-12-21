@@ -1,6 +1,6 @@
 """Mock-only dispatch boundary; trusted supervisor supplies principal."""
 from ai00.security import authorize
-from ai00.dispatch import run_mock
+from ai00.dispatch import _run_mock
 from ai00 import workspace_registry as registry
 
 def initialize(db):
@@ -28,4 +28,4 @@ def run_bound_mock(db, principal, task, handler):
         return handler({"store_id":workspace,"platform":platform,
                         "account":account,"binding_revision":revision,
                         "simulated":True})
-    return run_mock(db, principal, workspace, guarded)
+    return _run_mock(db, principal, workspace, guarded)
