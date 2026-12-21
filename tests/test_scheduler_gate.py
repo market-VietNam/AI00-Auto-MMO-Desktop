@@ -19,5 +19,8 @@ class SchedulerGateTests(unittest.TestCase):
             self.assertIsNone(tick(db,p,lambda task:True))
             self.assertEqual(db.execute("SELECT state FROM jobs").fetchone()[0],"queued")
             dispatch.set_stopped(db,False)
-            self.assertEqual(tick(db,p,lambda task:True)["store_id"],a)
-            self.assertEqual(db.execute("SELECT state FROM jobs").fetchone()[0],"done")
+            from ai00 import bound_queue
+            bound_queue.initialize(db)
+            with self.assertRaises(PermissionError):
+                tick(db,p,lambda task:self.fail("legacy dispatch"))
+
