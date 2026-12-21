@@ -64,3 +64,19 @@ This covers all eight agent responsibilities with partial offline evidence,
 not acceptance of all 31 capabilities. Keep manifest candidate status unchanged.
 New CI is configured on the existing feature branch; only report its conclusion
 after checking the actual workflow run. No merge.
+
+## GitHub verification after explicit user approval
+
+Feature branch updated without merge to 121e4c4909a22b98598600ee62a929e2024470b1
+(parent f838f0d24625e5b709245219e52e997d7594ae42). All 16 changed files
+matched locally tested Git blob hashes. New-head Core mock CI
+https://github.com/market-VietNam/AI00-Auto-MMO-Desktop/actions/runs/50926550474
+completed successfully on both Ubuntu 24.04 (job 157207997684) and
+Windows 2025 (job 157207997150): core 63-test suite, mobile status parser,
+source portable build and Windows launcher smoke, dependency audit, six
+integration/consumer tests, and candidate lock/audit steps passed.
+This is exact code-head evidence, not native GUI, Vietnamese TTS, standalone
+installer, real platform or full 31-capability acceptance.
+The following documentation-only roadmap/evidence commit skips duplicate CI;
+the executable tree remains unchanged. No merge, real posting, live platform
+calls or paid services authorized.

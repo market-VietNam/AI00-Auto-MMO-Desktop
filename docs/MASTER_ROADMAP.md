@@ -1,0 +1,231 @@
+# AI Auto MMO — Master Roadmap (reconstructed v1)
+
+Date: 2026-12-22 (ICT), after Session 42.
+Status: proposed consolidated working baseline; historical original and user
+`1.md` were not available. Do not represent this as a recovered original.
+Source of authority: explicit user instructions > AGENTS.md > this roadmap.
+Sources: modules/manifest.json, modules/source-candidates.json, docs/architecture.md,
+docs/supply-chain-gates.md, docs/dependency-audit.md, docs/p0-lock-status.json,
+docs/session-42.md, repository test code and actual CI. Older architecture and
+manifest contain cloud-first wording; AGENTS.md says desktop primary, cloud
+contingency only. Use the latter; correcting legacy metadata is a future
+reviewed change. No budget authorization is implied by the manifest's VND figure.
+
+## Reconstruction decision record
+
+Hypothesis: a single versioned roadmap reduces duplicate work, unsafe scope
+drift and unverifiable completion claims. Expected value is risk reduction,
+not quantified realized profit. Evidence and unknowns are listed above;
+the simplest alternative was continuing from fragmented notes, which risks
+missing release gates. Failure modes include invented historical labels,
+premature capability promotion and old metadata overriding AGENTS.md.
+Acceptance: mechanically match all 31 IDs and order to the manifest, record
+eight-agent responsibilities, preserve all offline/approval boundaries,
+check CI at exact code head and point to unresolved blockers. Rollback:
+revert this documentation-only commit, retaining actual test evidence.
+
+## 1. Objective and immutable safety boundary
+
+Build a Windows-first, modular, local-first, auditable tool that helps authorized
+shops create useful affiliate content and measure realized net profit.
+Profit-first, Safety-first, Automation-second: safety is non-negotiable.
+Target one or two authorized shops for a separately approved pilot before
+10 then 20; capability count 31 across eight AI Agents is scope, not readiness.
+Today only offline synthetic data, mock adapters, local media, read-only status,
+and repository development are authorized. No merge, live platform API,
+real posting, real login/credentials, paid services, or external effect.
+GitHub feature-branch commits authorized for development only.
+No evasion of platform controls; on auth failure, CAPTCHA, 403/429 or checkpoint,
+pause affected account, do not auto-reenable or retry indefinitely.
+Require human approval for uncertain external effects and sensitive actions.
+
+## 2. Acceptance vocabulary
+
+- CANDIDATE: source selection only; not approved or integrated.
+- MOCK: scoped fixture/test exists; no production effects.
+- LOCAL: actual offline executable behavior tested on identified OS/revision.
+- CI: named job passed on exact head and test scope; not a runtime license,
+  upstream audit, Windows installer or complete integration acceptance.
+- BLOCKED: missing evidence or authorization; no implied pass.
+- APPROVED PILOT: requires separate user's consent plus all safety gates.
+- RELEASE: clean-machine signed/checksummed package, reproducible tests and
+  rollback, scope explicit; no automatic merge/release.
+
+Track each capability separately by pinned source revision, adapter contract,
+test, actual output, OS/CI link, known blockers, rollback and reviewer decision.
+Never promote a candidate from a mock or aggregate test count.
+
+## 3. Capability inventory (31, provisional grouping)
+
+IDs and repository bindings are preserved from modules/manifest.json; labels
+below are working descriptions inferred from repository names and AGENTS.md,
+not recovered historical labels. A08 is an AI07 browser repository even though
+research may use it. Shared repositories can serve several agents. Verify exact
+historical definitions with the user if they become available. All entries
+remain selected_unverified in the manifest until independently accepted.
+
+| ID | Proposed capability / owner | Current offline evidence | Next gate |
+|---|---|---|---|
+| A01 | Orchestration / AI01 | baseline CI graph mock | full job contract, durable checkpoints and conflict tests |
+| A02 | Scheduling/queue / AI01 | pinned queue tests, lease and retry | restart/review, per-account concurrency, fairness |
+| A03 | Model gateway/budget / AI01 | pinned budget and mock request | daily/shop/system/monthly caps; no paid fallback; isolate LiteLLM |
+| A04 | Shared memory / AI01 | scoped SQLite memory | expiry/provenance, approved Mem0 isolation and privacy |
+| A05 | Security/observability / AI01 | scope, audit and backup mocks | secret redaction, trace contract, isolated Langfuse approval |
+| A06 | Search / AI02 | no specific upstream execution evidenced | authorized fixture search with provenance; SearXNG audit |
+| A07 | Web extraction / AI02 | mock scoped cache and cap | sanitized offline HTML fixtures, no live extraction; isolated source audit |
+| A08 | Browser / AI07 | native worker/fence mock; not browser acceptance | authorized offline local-page fixture; account lock, pause/circuit breaker |
+| A09 | Data connector I / AI02 | manual evidence CSV | schema, pagination fixture, authentication and provenance design |
+| A10 | Data connector II / AI02 | manual evidence only | rate-limit and signed/OAuth fixture contract, no real credentials |
+| A11 | Trend research / AI02 | research batch mock | source freshness, RSS-only lawful fixture; no fabricated demand |
+| A12 | Research workflow I / AI02 | no specific acceptance | traceable sourced offline research, deduplication, no unapproved tool calls |
+| A13 | Customer/competitor insights / AI02 | no specific acceptance | public nonpersonal data fixtures, quality and consent boundaries |
+| A14 | Research workflow II / AI02 | no specific acceptance | bounded repeatable task with provenance and human review |
+| A15 | Opportunity scoring / AI03 | scenario scoring, unknown-cost handling | net commission/reversal/cost benchmark and uncertainty calibration |
+| A16 | Workflow coordination I / AI01 | graph mock baseline CI | contract and failure/restart tests across agents |
+| A17 | Workflow coordination II / AI01 | queue/desktop state mock | review and idempotency across content revisions |
+| A18 | Model-assisted proposals / AI01/AI04 | local draft guardrails | schema-validation and independent executor gate |
+| A19 | Image production I / AI04 | no approved upstream image engine | licensed deterministic fixture, CPU benchmark, model audit |
+| A20 | Image production II / AI04 | no approved upstream image engine | distinct useful content and rights review |
+| A21 | Vietnamese TTS / AI04 | cached WAV mock; native eSpeak unavailable locally | approved TTS binary/model/voice and actual Vietnamese audio |
+| A22 | Video/subtitles / AI04 | actual FFmpeg synthetic video encode/decode | licensed asset/TTS/subtitle render, A/V sync and 30–60 s output |
+| A23 | Compliance gate / AI05 | manual review/risky claim flags | mandatory approval, disclosure/price/rights/medical claim tests |
+| A24 | Platform package I / AI06 | account binding mock, not real packaging | offline format, link, aspect/asset validation |
+| A25 | Platform package II / AI06 | registry mock, not real packaging | separate offline platform fixture contract |
+| A26 | Platform package III / AI06 | registry mock, not real packaging | separate offline platform fixture contract |
+| A27 | Authorized scheduling / AI06 | queue mock | offline schedule/quota/timezone, gate before scheduling |
+| A28 | Platform result/data I/O / AI06/AI08 | synthetic records only | authorized reconciliation fixture; no live submission |
+| A29 | Profit analytics / AI08 | scoped ledger, statement reconciliation | paid commission vs estimate, reversal and allocation; missing not zero |
+| A30 | Experiment optimization / AI08 | risk decisions, scenario estimates | prespecified sample/window/stop rules; no auto scaling or spend |
+| A31 | Feedback, observability / AI01/AI08 | health/review/checkpoint mock | agent-level trace, cost feedback and audit; propose retain/improve/retire |
+
+## 4. Phased implementation and gates
+
+### P0 — Provenance, contracts, trust (parallel prerequisite, OPEN)
+- Preserve branch history and the pinned CI PoCs; keep mutable credentials,
+  caches, queues, browser profiles, media and local data isolated. No
+  credentials in repository, fixtures, traces, backup or status exports.
+- Reconcile legacy architecture/manifest with desktop-primary hard rule.
+- Complete per-OS hash-locked dependency environments, SBOM with dependency
+  edges, license and audit; verify upstream ancestry and changes. Never install
+  broad extras, unreviewed scripts, models or native binaries.
+- Core LangGraph/Huey/SQLite only currently has PoC lock. Mem0 and LiteLLM
+  candidates must remain isolated and unapproved; resolve audit findings
+  without upgrading blindly. Other candidate environments documented in
+  supply-chain-gates.md need separate evidence.
+- Adopt AGENTS.md job contract (run/shop/account/platform/product/stage/status,
+  content, binding revision, action, attempt, scoped idempotency key, timestamps,
+  errors, latency, estimated/actual cost, currency and FX provenance). Validate
+  schema and ownership independently of an LLM. Distinguish unknown from zero.
+Acceptance: pinned source and audited lock/SBOM per enabled component, explicit
+approval, no unauthorized live adapter; failure blocks promotion.
+
+### P1 — Desktop local workspace/stop/recovery (Session 42 increment, PARTIAL)
+- Persist workspace state, bounded artifacts, stop fence, explicit restart
+  review/discard and read-only status; never replay uncertain external effects.
+- Exercise two synthetic shops, cross-shop permission denial, concurrent
+  start, stale completion rejection, process kill/reap, backup/restore,
+  interrupted restart. No private caches shared.
+- Desktop Tk currently a fixture, not the integrated production GUI. Extend
+  cleanly to selected authorized workflow only after contract tests.
+- Next: clean Windows end-to-end eSpeak/FFmpeg with approved binaries,
+  GUI interaction, process termination while busy, power-loss/restart,
+  corrupted DB and backup recovery. Keep state outside executable folder.
+Acceptance: local GUI and CLI evidence on Windows, no stuck or cross-shop
+  operation, no automatic replay, documented operator recovery and rollback.
+
+### P2 — Mobile/Web status and local/cloud contingency (PARTIAL)
+- Read-only manual JSON snapshot with strict schema and no secrets, show
+  timestamps/staleness, no authority inferred from imported data.
+- Verify offline PWA lifecycle on mobile browsers and clear/reject malformed
+  status; ensure no real account data uploaded. No remote control currently.
+- Cloud contingency only after free quota verification, authenticated
+  communication, ownership fencing, explicit release and review. Do not
+  enable now; desktop primary. No automatic cross-host replay.
+Acceptance: cross-platform read-only UX smoke, stale snapshot obvious,
+  no remote effects; contingency remains mock until separately authorized.
+
+### P3 — Windows packaging and release candidate (PARTIAL)
+- Source ZIP reproducibility/CRC/extract/CLI smoke and checksum already
+  implemented; existing Python 3.12 with Tk and approved eSpeak/FFmpeg required.
+- Installer/standalone portable candidate: choose simplest audited build method,
+  lock build dependencies, native binary provenance, licenses/notices, SBOM,
+  version/hash. Never bundle credentials, private DB/cache, or arbitrary files.
+- Clean Windows x64 non-admin installation and uninstall; path with spaces,
+  offline first-start, restart, stop, restore, update/rollback; verify installer
+  and ZIP hashes; document any signing absence. No actual release without
+  approval.
+Acceptance: real clean Windows GUI + installer workflow and documented
+  rollback/restore, auditable distributable, no unapproved runtime dependencies.
+
+### P4 — All-agent offline acceptance (PARTIAL)
+- Execute A01–A31 capability-specific contract/security/failure/smoke tests,
+  trace from evidence to draft to compliance review to mock delivery to
+  reconciliation; 8-agent evidence is not 31-capability proof.
+- Use synthetic product/evidence and licensed fixture media; compare local
+  cost/time and quality; native TTS and subtitles required. No fake profit.
+- Verify account/shop concurrency=1, revision-bound idempotency, stop and
+  isolation; 1–2 shops first then 10/20 synthetic loads. Test 403/429/CAPTCHA/
+  auth simulation as immediate per-account risk pause, independent shop
+  continues. No bypass, automatic re-enable, or unbounded retry.
+- Independent approval gate before mock scheduling/dispatch; uncertain
+  outcomes require reconciliation. No live traffic.
+Acceptance: exact test inventory across all 31, reproducible end-to-end
+  evidence with blockers and versions, independent cost/safety enforcement.
+
+### P5 — Authorized pilot (BLOCKED: new authorization needed)
+- Obtain specific shop/platform/action/policy permissions, least privilege
+  credentials stored securely, operator approval and risk stop criteria.
+- Separate live-read and live-write authorization; no login, posting, calls,
+  paid spend, withdrawal, appeals or other sensitive actions under present scope.
+- Pilot one/two shops only; compare to manual workflow over defined window,
+  verified settlements and actual costs, including allocated shared costs and
+  taxes where applicable, estimate vs received separately; track time/labor.
+Acceptance: documented user approvals, compliance review, no uncertainty
+  or unapproved action, reconciled results; do not scale based on views.
+
+### P6 — Scale and maintain (BLOCKED)
+Only after P5 accepted: controlled 10/20 shop rollout with separate account
+locks, transactional caps, workload benchmarks, incident drills, restore and
+manual rollback. No automatic increases in spend, posting or shop count.
+Retain/improve/retire based on evidence, confirmed settled net profit and
+risk. Maintain pinned dependencies, security, CI and regression tests.
+No merge or release without separate explicit authorization.
+
+## 5. Next-session queue (ordered by risk/value, not promised calendar dates)
+
+1. Session 42 new-head Core mock CI verified green on Ubuntu/Windows. On any subsequent code change, if red, diagnose
+   exact job/step, reproduce, batch corrective commits, verify new head.
+2. Clean Windows local Desktop run with approved native binaries. Record actual
+   media duration, decode, preview persistence, shop isolation, Stop latency,
+   explicit discard/recovery; audit tools before installation.
+3. Build and test Windows package on clean host, including uninstall/rollback.
+   Do not claim source ZIP is standalone installer.
+4. Real mobile/web manual status import on target browsers, offline/reload,
+   stale/untrusted data, no remote actions.
+5. Extend agent-by-agent acceptance and P0 source/lock audits; close capability
+   blockers only against exact executable evidence.
+6. Reassess offline MVP vs pilot gate; ask for separate approvals, never enable
+   live/paid or merge autonomously.
+
+## 6. Session protocol and evidence
+
+Before every change, record hypothesis, incremental risk reduction or expected
+realized net profit, evidence/unknowns, simplest alternative, failure modes,
+acceptance tests and rollback. Work in reviewable feature-branch batch commits,
+verify prior CI, then run actual relevant local tests and new CI. Record
+commit SHA, test command/output/count, OS/runtime/version, package digest,
+CI run/job URL, outstanding blockers, and proposed next action. Do not
+mislabel authored/skipped/blocked tests as passed. Keep partner repositories
+pinned and avoid modifying upstream cores. No merge under present scope.
+
+Session 42 details: docs/session-42.md. Local 65 Python tests, 11 JS checks,
+actual FFmpeg output, source ZIP; complete Vietnamese TTS and GUI/native
+Windows acceptance still blocked. GitHub feature branch updated by explicit
+user approval. New CI run 50926550474 completed successfully on Windows and Ubuntu at
+code head 121e4c4909a22b98598600ee62a929e2024470b1; baseline
+50865300195 also passed Windows and Ubuntu. This documentation-only follow-up
+changes no executable code and skips redundant CI. No evidence of real profit.
+
+Rollback: revert changes in a reviewed feature-branch commit (no destructive
+rewrites); preserve local DB and backups separately, verified restore to a
+new file. Revoke operation authority when uncertain; don't blindly replay.
