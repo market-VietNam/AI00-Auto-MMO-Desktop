@@ -1,6 +1,7 @@
 import sqlite3
 import unittest
 import time
+from threading import Event
 from datetime import datetime, timezone
 from contextlib import closing
 from pathlib import Path
@@ -21,17 +22,25 @@ class SafeConsumerTests(unittest.TestCase):
                 dispatch.initialize(db)
                 a02_queue.initialize(db)
                 a02_queue.enqueue(db,a,"job")
-                huey=build(Path(tmp)/"huey.db",ledger,Principal(frozenset([a])),lambda task:True)
+                called=Event()
+                def handler(task):
+                    called.set()
+                    return True
+                huey=build(Path(tmp)/"huey.db",ledger,Principal(frozenset([a])),handler)
                 consumer=huey.create_consumer(workers=1,worker_type="thread",periodic=False)
                 consumer.start()
                 try:
                     tasks=huey.read_periodic(datetime.now(timezone.utc))
                     self.assertEqual(len(tasks),1)
-                    result=huey.enqueue(tasks[0])
-                    result.get(blocking=True,timeout=10)
+                    huey.enqueue(tasks[0])
+                    self.assertFalse(called.wait(1.5))
                     self.assertEqual(db.execute("SELECT state FROM jobs").fetchone()[0],"queued")
                     dispatch.set_stopped(db,False)
-                    huey.enqueue(huey.read_periodic(datetime.now(timezone.utc))[0]).get(blocking=True,timeout=10)
+                    huey.enqueue(huey.read_periodic(datetime.now(timezone.utc))[0])
+                    self.assertTrue(called.wait(10))
+                    deadline=time.monotonic()+10
+                    while db.execute("SELECT state FROM jobs").fetchone()[0]!="done" and time.monotonic()<deadline:
+                        time.sleep(0.05)
                     self.assertEqual(db.execute("SELECT state FROM jobs").fetchone()[0],"done")
                 finally:
                     consumer.stop(graceful=True)
