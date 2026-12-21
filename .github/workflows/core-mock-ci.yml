@@ -75,3 +75,10 @@ jobs:
             cat "$tool-candidate.lock"
           done
           exit "$failed"
+
+      - name: Audit saved Mem0 candidate lock
+        if: always()
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; lock=ci/p0/mem0-ubuntu-candidate.lock; else audit=.audit-venv/Scripts/python.exe; lock=ci/p0/mem0-windows-candidate.lock; fi
+          "$audit" -m pip_audit -r "$lock" --require-hashes --disable-pip
