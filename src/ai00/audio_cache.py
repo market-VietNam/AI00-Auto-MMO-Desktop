@@ -54,3 +54,19 @@ def put(db, principal, workspace, audio, **identity):
     except BaseException:
         db.rollback()
         raise
+
+def usage(db, principal, workspace):
+    authorize(principal, workspace)
+    count, size = db.execute("SELECT COUNT(*), COALESCE(SUM(length(audio)),0) FROM audio_cache WHERE workspace=?", (workspace,)).fetchone()
+    return {"entries": count, "payload_bytes": size}
+
+def clear(db, principal, workspace):
+    authorize(principal, workspace)
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        count = db.execute("DELETE FROM audio_cache WHERE workspace=?", (workspace,)).rowcount
+        db.commit()
+        return count
+    except BaseException:
+        db.rollback()
+        raise
