@@ -1,6 +1,13 @@
 import unittest
 from ai00.worker_supervisor import run_supervised
 
+def _slow_mock(pipe, payload):
+    import time
+    try:
+        time.sleep(5)
+    finally:
+        pipe.close()
+
 class WorkerSupervisorTests(unittest.TestCase):
     def test_exit(self):
         self.assertEqual(run_supervised({"store_id":"shop"},lambda:None),{"simulated":True,"store_id":"shop"})
@@ -32,7 +39,9 @@ class WorkerSupervisorTests(unittest.TestCase):
                     dispatch.set_stopped(db,True)
                 if db.execute("SELECT stopped FROM safety WHERE id=1").fetchone() != (0,):
                     raise PermissionError("kill switch")
-            with self.assertRaises(PermissionError):
-                run_supervised({"store_id":"shop"},fence)
+            from unittest.mock import patch
+            with patch('ai00.worker_supervisor._mock_worker', _slow_mock):
+                with self.assertRaises(PermissionError):
+                    run_supervised({"store_id":"shop"},fence)
             self.assertTrue(observed)
             self.assertFalse(set(observed) & {p.pid for p in mp.active_children()})
