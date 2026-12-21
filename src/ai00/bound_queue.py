@@ -36,6 +36,8 @@ def switch(db, principal, store, old, platform, account, ref):
         raise ValueError("invalid binding")
     db.execute("BEGIN IMMEDIATE")
     try:
+        if db.execute("SELECT 1 FROM worker_attempts WHERE store=? AND state='uncertain'",(store,)).fetchone():
+            raise PermissionError("worker exit unconfirmed")
         if db.execute("SELECT 1 FROM jobs WHERE store=? AND state IN ('running','review')",(store,)).fetchone():
             raise PermissionError("unresolved job")
         row = db.execute("SELECT platform,account FROM workspace_bindings WHERE workspace=? AND revision=? AND enabled=0",(store,old)).fetchone()
