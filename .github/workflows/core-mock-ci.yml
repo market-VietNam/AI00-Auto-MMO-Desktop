@@ -50,6 +50,10 @@ jobs:
           "$audit" -m pip_audit
           python -c "import sys; assert sys.version_info[:2] == (3,12), sys.version"
           if [ "$RUNNER_OS" = Linux ]; then cp ci/ubuntu-py312.lock resolved.lock; else cp ci/windows-py312.lock resolved.lock; fi
+          "$app" -m pip install --dry-run --ignore-installed --only-binary=:all: --report crypto-resolved.json cryptography
+          "$app" -c "import json; from pathlib import Path; d=json.loads(Path('crypto-resolved.json').read_text(encoding='utf-8')); Path('crypto-resolved.lock').write_text(''.join(x['metadata']['name']+'=='+x['metadata']['version']+' --hash=sha256:'+x['download_info']['archive_info']['hashes']['sha256']+chr(10) for x in d['install']),encoding='utf-8')"
+          cat crypto-resolved.lock
+          cat crypto-resolved.lock >> resolved.lock
           cat resolved.lock
           "$audit" -m pip_audit -r resolved.lock --require-hashes --disable-pip
           "$app" -m pip install --require-hashes --only-binary=:all: -r resolved.lock
@@ -61,4 +65,4 @@ jobs:
           LANGSMITH_TRACING: "false"
         run: |
           if [ "$RUNNER_OS" = Linux ]; then app=.app-venv/bin/python; else app=.app-venv/Scripts/python.exe; fi
-          "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer','test_safe_consumer']); assert suite.countTestCases()==4; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+          "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer','test_safe_consumer','test_encrypted_backup']); assert suite.countTestCases()==6; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
