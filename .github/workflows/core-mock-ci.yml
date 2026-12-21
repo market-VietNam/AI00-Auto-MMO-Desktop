@@ -82,3 +82,10 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; lock=ci/p0/mem0-ubuntu-candidate.lock; else audit=.audit-venv/Scripts/python.exe; lock=ci/p0/mem0-windows-candidate.lock; fi
           "$audit" -m pip_audit -r "$lock" --require-hashes --disable-pip
+
+      - name: Audit resolved LiteLLM candidate without installation
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; else audit=.audit-venv/Scripts/python.exe; fi
+          test -s litellm-candidate.lock
+          "$audit" -m pip_audit -r litellm-candidate.lock --require-hashes --disable-pip
