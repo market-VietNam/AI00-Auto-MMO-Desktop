@@ -1,6 +1,8 @@
 import sqlite3
 import unittest
 import time
+import uuid
+from ai00 import workspace_registry as w, bound_queue as q
 from threading import Event
 from datetime import datetime, timezone
 from contextlib import closing
@@ -21,7 +23,11 @@ class SafeConsumerTests(unittest.TestCase):
                 stores.set_active(db,True)
                 dispatch.initialize(db)
                 a02_queue.initialize(db)
-                a02_queue.enqueue(db,a,"job")
+                w.initialize(db)
+                q.initialize(db)
+                rev=w.bind(db,a,"shopee","mock-account",str(uuid.uuid4()))
+                w.set_enabled(db,a,rev,True)
+                q.enqueue(db,Principal(frozenset([a])),a,rev,"job")
                 called=Event()
                 def handler(task):
                     called.set()
