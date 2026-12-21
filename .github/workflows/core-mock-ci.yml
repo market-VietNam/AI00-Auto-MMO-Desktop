@@ -68,8 +68,10 @@ jobs:
       - name: Resolve isolated P0 candidate locks without installation
         shell: bash
         run: |
-          for tool in litellm mem0; do
-            python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$tool-report.json" -r "ci/p0/$tool.in"
+          failed=0
+          for tool in mem0 litellm; do
+            python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$tool-report.json" -r "ci/p0/$tool.in" || { echo "Resolution blocked: $tool"; failed=1; continue; }
             python scripts/report_to_lock.py "$tool-report.json" "$tool-candidate.lock"
             cat "$tool-candidate.lock"
           done
+          exit "$failed"
