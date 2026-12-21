@@ -62,3 +62,11 @@ def tick(db, principal, handler):
     if not finish(db,task,bool(result)):
         raise RuntimeError("uncertain completion")
     return task
+
+def resolve_review(db, principal, store, job_id):
+    """Explicit discard only; never replay an uncertain job."""
+    authorize(principal, store)
+    with db:
+        cur = db.execute("UPDATE jobs SET state='failed',token=NULL WHERE id=? AND store=? AND state='review'",(job_id,store))
+        if cur.rowcount != 1:
+            raise PermissionError("not a scoped review job")
