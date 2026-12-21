@@ -70,8 +70,9 @@ class BoundQueueTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     q.switch(b,p,s,rev,"tiktok","new",str(uuid.uuid4()))
                 with self.assertRaises(PermissionError):
-                    q.resolve_review(b,Principal(frozenset()),s,job)
-                q.resolve_review(b,p,s,job)
+                    q.resolve_review(b,Principal(frozenset()),s,job,"mock_worker_stopped")
+                q.resolve_review(b,p,s,job,"mock_worker_stopped")
+                self.assertEqual(b.execute("SELECT reason FROM review_log WHERE job_id=?",(job,)).fetchone()[0],"mock_worker_stopped")
                 new=q.switch(a,p,s,rev,"tiktok","new",str(uuid.uuid4()))
                 with self.assertRaises(PermissionError):
                     q.switch(b,p,s,rev,"shopee","wrong",str(uuid.uuid4()))
