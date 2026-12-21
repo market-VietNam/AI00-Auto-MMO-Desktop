@@ -81,3 +81,36 @@ class BoundQueueTests(unittest.TestCase):
             finally:
                 a.close()
                 b.close()
+
+    def test_concurrent_enqueue_twenty(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"stress.sqlite"
+            db=sqlite3.connect(path)
+            try:
+                for init in (stores.initialize,dispatch.initialize,w.initialize,g.initialize,initialize,q.initialize):
+                    init(db)
+                rows=stores.bulk_create(db,"shop",20)
+                p=Principal(frozenset(r[0] for r in rows))
+                bindings=[]
+                for s,_,_ in rows:
+                    rev=w.bind(db,s,"shopee",s,str(uuid.uuid4()))
+                    w.set_enabled(db,s,rev,True)
+                    bindings.append((s,rev))
+                barrier=Barrier(20)
+                def submit(pair):
+                    s,rev=pair
+                    conn=sqlite3.connect(path,timeout=20)
+                    try:
+                        barrier.wait(timeout=20)
+                        return [q.enqueue(conn,p,s,rev,str(i)) for i in range(10)] + [q.enqueue(conn,p,s,rev,"0")]
+                    finally:
+                        conn.close()
+                with ThreadPoolExecutor(max_workers=20) as pool:
+                    results=list(pool.map(submit,bindings))
+                self.assertTrue(all(r[0]==r[-1] for r in results))
+                self.assertEqual(db.execute("SELECT count(*) FROM jobs").fetchone()[0],200)
+                self.assertEqual(db.execute("SELECT count(*) FROM job_bindings").fetchone()[0],200)
+            finally:
+                db.close()
