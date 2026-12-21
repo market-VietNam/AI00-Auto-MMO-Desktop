@@ -1,0 +1,43 @@
+{
+  "status": "partial",
+  "environments": [
+    {
+      "name": "core",
+      "tools": [
+        "LangGraph",
+        "Huey"
+      ],
+      "locks": [
+        "ci/ubuntu-py312.lock",
+        "ci/windows-py312.lock"
+      ],
+      "sbom": "docs/sbom-ci-candidate.cdx.json",
+      "scope": "PoC CI subset only"
+    },
+    {
+      "name": "gateway",
+      "tools": [
+        "LiteLLM"
+      ],
+      "locks": [],
+      "blocked": "supply-chain review and isolated resolution"
+    },
+    {
+      "name": "memory",
+      "tools": [
+        "Mem0"
+      ],
+      "locks": [],
+      "blocked": "resolve without optional conflicting LiteLLM extra"
+    },
+    {
+      "name": "observability",
+      "tools": [
+        "Langfuse"
+      ],
+      "locks": [],
+      "blocked": "separate Node service lock and deployment review"
+    }
+  ],
+  "runtime_approved": false
+}
