@@ -42,12 +42,10 @@ jobs:
           python -m venv .audit-venv
           python -m venv .app-venv
           if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; app=.app-venv/bin/python; else audit=.audit-venv/Scripts/python.exe; app=.app-venv/Scripts/python.exe; fi
-          "$audit" -m pip install --only-binary=:all: pip==26.2
-          "$app" -m pip install --only-binary=:all: pip==26.2
-          "$audit" -m pip install --dry-run --ignore-installed --only-binary=:all: --report audit-resolved.json pip==26.2 pip-audit==2.10.1
-          "$audit" -c "import json; from pathlib import Path; d=json.loads(Path('audit-resolved.json').read_text(encoding='utf-8')); Path('audit-resolved.lock').write_text(''.join(x['metadata']['name']+'=='+x['metadata']['version']+' --hash=sha256:'+x['download_info']['archive_info']['hashes']['sha256']+chr(10) for x in d['install']),encoding='utf-8')"
-          cat audit-resolved.lock
-          "$audit" -m pip install --require-hashes --only-binary=:all: -r audit-resolved.lock
+          if [ "$RUNNER_OS" = Linux ]; then lock=ci/audit-ubuntu-py312.lock; else lock=ci/audit-windows-py312.lock; fi
+          "$audit" -m pip install --require-hashes --only-binary=:all: -r "$lock"
+          grep '^pip==' "$lock" > pip-bootstrap.lock
+          "$app" -m pip install --require-hashes --only-binary=:all: -r pip-bootstrap.lock
           "$audit" -m pip freeze --all
           "$audit" -m pip_audit
           python -c "import sys; assert sys.version_info[:2] == (3,12), sys.version"
