@@ -74,12 +74,18 @@ def tick(db, principal, handler):
         if not db.execute("SELECT 1 FROM workspace_bindings WHERE workspace=? AND revision=? AND enabled=1",(task["store_id"],task["binding_revision"])).fetchone():
             raise PermissionError("binding revoked")
     def fenced(payload):
-        fence()
-        with db:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            fence()
             db.execute("INSERT INTO worker_attempts VALUES (?,?,?,'uncertain')",(task["task_id"],task["attempt_id"],task["store_id"]))
-        run_supervised(payload,fence)
-        with db:
-            db.execute("UPDATE worker_attempts SET state='exited' WHERE token=?",(task["attempt_id"],))
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+        def confirmed_exit():
+            with db:
+                db.execute("UPDATE worker_attempts SET state='exited' WHERE token=?",(task["attempt_id"],))
+        run_supervised(payload,fence,on_exit=confirmed_exit)
         fence()
         return handler(payload)
     result = run_bound_mock(db,principal,task,fenced)
