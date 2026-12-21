@@ -18,3 +18,39 @@ def cache_key(principal, workspace, *, text, model_digest, voice_digest, setting
         raise ValueError("invalid speed")
     payload=json.dumps(["audio-v1",workspace,text,model_digest,voice_digest,settings],ensure_ascii=False,sort_keys=True,separators=(",",":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+# Logical payload quota, not a physical SQLite file size guarantee.
+CAP = 32 * 1024 * 1024
+def initialize(db):
+    db.execute("CREATE TABLE IF NOT EXISTS audio_cache (workspace TEXT, key TEXT, audio BLOB NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(workspace,key))")
+    db.commit()
+
+def get(db, principal, workspace, **identity):
+    key=cache_key(principal,workspace,**identity)
+    row=db.execute("SELECT audio,digest FROM audio_cache WHERE workspace=? AND key=?",(workspace,key)).fetchone()
+    if row is None:
+        return None
+    if hashlib.sha256(row[0]).hexdigest()!=row[1]:
+        raise ValueError("corrupt audio")
+    return row[0]
+
+def put(db, principal, workspace, audio, **identity):
+    key=cache_key(principal,workspace,**identity)
+    if type(audio) is not bytes or not 0<len(audio)<=4*1024*1024:
+        raise ValueError("invalid payload")
+    digest=hashlib.sha256(audio).hexdigest()
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        row=db.execute("SELECT digest FROM audio_cache WHERE workspace=? AND key=?",(workspace,key)).fetchone()
+        if row is not None:
+            if row[0]!=digest:
+                raise ValueError("conflicting audio")
+        else:
+            used=db.execute("SELECT COALESCE(SUM(length(audio)),0) FROM audio_cache").fetchone()[0]
+            if used+len(audio)>CAP:
+                raise ValueError("cache quota")
+            db.execute("INSERT INTO audio_cache VALUES (?,?,?,?)",(workspace,key,audio,digest))
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
