@@ -114,3 +114,34 @@ class BoundQueueTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM job_bindings").fetchone()[0],200)
             finally:
                 db.close()
+
+    def test_restart_blocks_uncertain_worker(self):
+        from unittest.mock import patch
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"recovery.sqlite"
+            with closing(sqlite3.connect(path)) as db:
+                for init in (stores.initialize,dispatch.initialize,w.initialize,g.initialize,initialize,q.initialize):
+                    init(db)
+                s=stores.bulk_create(db,"shop",1)[0][0]
+                p=Principal(frozenset([s]))
+                stores.set_active(db,True)
+                dispatch.set_stopped(db,False)
+                rev=w.bind(db,s,"shopee","old",str(uuid.uuid4()))
+                w.set_enabled(db,s,rev,True)
+                job=q.enqueue(db,p,s,rev,"collect")
+                def interrupt(payload,fence):
+                    dispatch.set_stopped(db,True)
+                    fence()
+                with patch.object(q,"run_supervised",side_effect=interrupt):
+                    with self.assertRaises(PermissionError):
+                        q.tick(db,p,lambda _:self.fail("revoked callback"))
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute("SELECT state FROM worker_attempts WHERE job_id=?",(job,)).fetchone(),("uncertain",))
+                dispatch.set_stopped(db,False)
+                self.assertIsNone(q.tick(db,p,lambda _:self.fail("replayed")))
+                w.set_enabled(db,s,rev,False)
+                with self.assertRaises(PermissionError):
+                    q.switch(db,p,s,rev,"tiktok","new",str(uuid.uuid4()))
+                with self.assertRaises(PermissionError):
+                    q.resolve_review(db,p,s,job,"mock_worker_stopped")
