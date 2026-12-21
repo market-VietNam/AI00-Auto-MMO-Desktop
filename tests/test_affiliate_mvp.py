@@ -23,3 +23,19 @@ class AffiliateTests(unittest.TestCase):
         self.assertEqual(rows[0]["evidence_score"],70)
         self.assertIsNone(rows[0]["opportunity_score"])
         self.assertFalse(rows[0]["publish_allowed"])
+
+    def test_csv_to_review(self):
+        import json
+        from datetime import datetime
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from ai00.affiliate_import import run
+        with TemporaryDirectory() as tmp:
+            src=Path(tmp)/"products.csv"
+            dst=Path(tmp)/"review.json"
+            src.write_text("name,source,observed_at,price_vnd\nBình nước,https://shopee.vn/product/1/2,2026-12-21T12:00:00+07:00,99000\n",encoding="utf-8")
+            run(src,dst,datetime.fromisoformat("2026-12-21T15:00:00+07:00"))
+            rows=json.loads(dst.read_text(encoding="utf-8"))
+            self.assertEqual(rows[0]["score_max"],70)
+            self.assertFalse(rows[0]["publish_allowed"])
+            self.assertIsNone(rows[0]["commission_vnd"])
