@@ -14,3 +14,25 @@ class WorkerSupervisorTests(unittest.TestCase):
                 raise PermissionError("revoked")
         with self.assertRaises(PermissionError):
             run_supervised({"store_id":"shop"},fence)
+
+    def test_kill_switch_joins_real_child(self):
+        import multiprocessing as mp
+        import sqlite3
+        from contextlib import closing
+        from ai00 import dispatch
+        before={p.pid for p in mp.active_children()}
+        observed=[]
+        with closing(sqlite3.connect(":memory:")) as db:
+            dispatch.initialize(db)
+            dispatch.set_stopped(db,False)
+            def fence():
+                children=[p for p in mp.active_children() if p.pid not in before]
+                if children:
+                    observed.extend(p.pid for p in children)
+                    dispatch.set_stopped(db,True)
+                if db.execute("SELECT stopped FROM safety WHERE id=1").fetchone() != (0,):
+                    raise PermissionError("kill switch")
+            with self.assertRaises(PermissionError):
+                run_supervised({"store_id":"shop"},fence)
+            self.assertTrue(observed)
+            self.assertFalse(set(observed) & {p.pid for p in mp.active_children()})
