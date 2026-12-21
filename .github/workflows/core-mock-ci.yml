@@ -1,0 +1,38 @@
+name: Core mock CI
+on:
+  push:
+    branches: [feat/integration-v01]
+permissions:
+  contents: read
+concurrency:
+  group: core-mock-ci
+  cancel-in-progress: true
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch pinned module sources
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p modules-ci
+          for spec in 'AI01-Master-Orchestrator 530c791e93813cf30b758daaf3df07d45183ed96' 'AI01-Task-Scheduler 6cea76aff634988319f2f41478f2fc6a31595df5' 'AI01-Model-Gateway af848b7c47a0c175486321266d585d9aabba56ac'; do
+            read -r repo sha <<< "$spec"
+            git init "modules-ci/$repo"
+            git -C "modules-ci/$repo" fetch --depth=1 "https://github.com/market-VietNam/$repo.git" "$sha"
+            git -C "modules-ci/$repo" checkout --detach FETCH_HEAD
+            test "$(git -C "modules-ci/$repo" rev-parse HEAD)" = "$sha"
+          done
+      - name: Run dependency-free unit tests
+        shell: bash
+        run: |
+          python --version
+          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03']); assert suite.countTestCases()==11; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
