@@ -61,4 +61,4 @@ jobs:
           LANGSMITH_TRACING: "false"
         run: |
           if [ "$RUNNER_OS" = Linux ]; then app=.app-venv/bin/python; else app=.app-venv/Scripts/python.exe; fi
-          "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer']); assert suite.countTestCases()==3; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+          "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer','test_safe_consumer']); assert suite.countTestCases()==4; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
