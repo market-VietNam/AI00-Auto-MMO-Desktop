@@ -130,7 +130,7 @@ class BoundQueueTests(unittest.TestCase):
                 rev=w.bind(db,s,"shopee","old",str(uuid.uuid4()))
                 w.set_enabled(db,s,rev,True)
                 job=q.enqueue(db,p,s,rev,"collect")
-                def interrupt(payload,fence):
+                def interrupt(payload,fence,**kwargs):
                     dispatch.set_stopped(db,True)
                     fence()
                 with patch.object(q,"run_supervised",side_effect=interrupt):
