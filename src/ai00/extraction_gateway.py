@@ -13,25 +13,8 @@ def initialize(db):
     db.execute('CREATE TABLE IF NOT EXISTS extraction_cache (workspace TEXT NOT NULL, cache_key TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(workspace,cache_key))')
     db.commit()
 
-def reserve_mock(db, principal, workspace, period, operation):
-    from ai00.security import authorize
-    authorize(principal, workspace)
-    if operation not in COST:
-        raise PermissionError("operation not allowed")
-    if not isinstance(period,str) or len(period)!=7:
-        raise ValueError("invalid period")
-    db.execute("BEGIN IMMEDIATE")
-    try:
-        used=db.execute("SELECT COALESCE(SUM(units),0) FROM extraction_reservations WHERE period=?",(period,)).fetchone()[0]
-        if used+COST[operation]>CAP:
-            raise PermissionError("mock credit cap")
-        token=uuid.uuid4().hex
-        db.execute("INSERT INTO extraction_reservations VALUES (?,?,?,?)",(token,workspace,period,COST[operation]))
-        db.commit()
-        return {"id":token,"simulated":True,"units":COST[operation]}
-    except BaseException:
-        db.rollback()
-        raise
+def reserve_mock(*args, **kwargs):
+    raise PermissionError('legacy reservation disabled')
 
 def extract_live(*args, **kwargs):
     raise PermissionError("live extraction disabled")
