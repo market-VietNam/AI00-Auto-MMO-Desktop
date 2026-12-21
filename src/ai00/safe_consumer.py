@@ -9,5 +9,5 @@ def build(huey_path, ledger_path, principal, handler):
     @huey.periodic_task(crontab(minute="*"))
     def poll():
         with closing(sqlite3.connect(ledger_path, timeout=10)) as db:
-            tick(db, principal, handler)
+            return tick(db, principal, handler) is not None
     return huey
