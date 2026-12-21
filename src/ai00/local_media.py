@@ -49,6 +49,6 @@ def render_fixture(audio, rate, *, ffmpeg, fence=lambda: None):
     with tempfile.TemporaryDirectory() as d:
         p=pathlib.Path(d)
         (p/"audio.wav").write_bytes(audio)
-        run_local([ffmpeg,"-nostdin","-v","error","-f","lavfi","-i","color=c=blue:s=1080x1920:r=24","-i",str(p/"audio.wav"),"-c:v","libx264","-threads","2","-preset","ultrafast","-pix_fmt","yuv420p","-c:a","aac","-shortest",str(p/"demo.mp4")],fence=fence,timeout=60)
+        run_local([ffmpeg,"-nostdin","-v","error","-f","lavfi","-i","color=c=blue:s=1080x1920:r=30","-i",str(p/"audio.wav"),"-c:v","libx264","-threads","2","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart","-shortest",str(p/"demo.mp4")],fence=fence,timeout=60)
         run_local([ffmpeg,"-nostdin","-v","error","-i",str(p/"demo.mp4"),"-f","null","-"],fence=fence,timeout=30)
         return (p/"demo.mp4").read_bytes()
