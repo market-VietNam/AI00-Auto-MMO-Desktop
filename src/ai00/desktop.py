@@ -4,6 +4,7 @@ from tkinter import ttk, filedialog
 import threading, queue, sqlite3, shutil, pathlib, hashlib
 from ai00 import audio_cache, cached_tts, local_media
 from ai00.security import Principal
+from ai00.safe_output import save_video
 
 def main():
     root=tk.Tk()
@@ -37,8 +38,7 @@ def main():
                     audio,hit=cached_tts.synthesize(db,p,"fixture",identity=identity,local_synth=lambda t,s:local_media.speech(t,s,espeak=espeak,ffmpeg=ffmpeg,fence=fence))
                 video=local_media.render_fixture(audio,24000,ffmpeg=ffmpeg,fence=fence)
                 fence()
-                with open(target,"xb") as out:
-                    out.write(video)
+                save_video(target,video,fence)
             events.put("Preview saved / cache hit: "+str(hit))
         except Exception as exc:
             events.put(type(exc).__name__)
