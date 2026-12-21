@@ -11,7 +11,7 @@ def create_draft(evidence, model, completion=None):
     if not key:
         raise PermissionError("missing API key")
     if completion is None:
-        from litellm import completion
+        raise PermissionError("live adapter pending dependency audit and verified zero-price catalog")
     def generator(brief):
         import json
         response=completion(model=model,api_key=key,
