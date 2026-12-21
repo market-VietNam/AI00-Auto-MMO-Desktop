@@ -9,13 +9,15 @@ class ExtractionTests(unittest.TestCase):
             g.initialize(db)
             p=Principal(frozenset(str(i) for i in range(20)))
             for i in range(266):
-                g.reserve_mock(db,p,str(i%20),"2026-12","json")
+                g.cached_mock(db,p,str(i%20),"json",str(i))
             with self.assertRaises(PermissionError):
-                g.reserve_mock(db,p,"0","2026-12","json")
+                g.cached_mock(db,p,"0","json","overflow")
+            with self.assertRaises(ValueError):
+                g.cached_mock(db,p,"0","topup","fixture")
             with self.assertRaises(PermissionError):
-                g.reserve_mock(db,p,"0","2026-12","topup")
+                g.cached_mock(db,p,"outside","page","fixture")
             with self.assertRaises(PermissionError):
-                g.reserve_mock(db,p,"outside","2026-12","page")
+                g.reserve_mock(db,p,"0","2099-01","page")
             with self.assertRaises(PermissionError):
                 g.extract_live()
 
