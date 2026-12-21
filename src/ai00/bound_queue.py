@@ -1,11 +1,13 @@
 """Single-worker offline queue adapter; never invokes real platform APIs."""
 import uuid
+import time
 from ai00.security import authorize
 from ai00.binding_gate import run_bound_mock
 from a02_queue import claim, finish
 
 def initialize(db):
     db.execute("CREATE TABLE IF NOT EXISTS job_bindings (job_id TEXT PRIMARY KEY, revision TEXT NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS review_log (job_id TEXT PRIMARY KEY, store TEXT NOT NULL, reason TEXT NOT NULL, recorded REAL NOT NULL)")
     db.commit()
 
 def enqueue(db, principal, store, revision, idem):
@@ -58,15 +60,22 @@ def tick(db, principal, handler):
     if row is None:
         raise PermissionError("unbound job")
     task["binding_revision"] = row[0]
-    result = run_bound_mock(db,principal,task,handler)
+    def fenced(payload):
+        if not db.execute("SELECT 1 FROM jobs WHERE id=? AND store=? AND token=? AND state='running' AND lease>?",(task["task_id"],task["store_id"],task["attempt_id"],time.time())).fetchone():
+            raise PermissionError("expired worker fence")
+        return handler(payload)
+    result = run_bound_mock(db,principal,task,fenced)
     if not finish(db,task,bool(result)):
         raise RuntimeError("uncertain completion")
     return task
 
-def resolve_review(db, principal, store, job_id):
+def resolve_review(db, principal, store, job_id, reason):
     """Explicit discard only; never replay an uncertain job."""
     authorize(principal, store)
+    if reason not in ("mock_worker_stopped", "mock_discard_confirmed"):
+        raise ValueError("explicit mock review reason required")
     with db:
         cur = db.execute("UPDATE jobs SET state='failed',token=NULL WHERE id=? AND store=? AND state='review'",(job_id,store))
         if cur.rowcount != 1:
             raise PermissionError("not a scoped review job")
+        db.execute("INSERT INTO review_log VALUES (?,?,?,?)",(job_id,store,reason,time.time()))
