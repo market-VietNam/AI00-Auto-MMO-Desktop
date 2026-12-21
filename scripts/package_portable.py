@@ -22,4 +22,7 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("destination",type=Path)
     args=parser.parse_args()
-    print(build(args.destination))
+    digest = build(args.destination)
+    with args.destination.with_suffix(args.destination.suffix + '.sha256').open('x', encoding='ascii') as out:
+        out.write(digest + '  ' + args.destination.name + '\n')
+    print(digest)
