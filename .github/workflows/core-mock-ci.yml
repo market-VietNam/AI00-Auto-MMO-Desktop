@@ -64,3 +64,12 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then app=.app-venv/bin/python; else app=.app-venv/Scripts/python.exe; fi
           "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer','test_safe_consumer','test_encrypted_backup']); assert suite.countTestCases()==6; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+
+      - name: Resolve isolated P0 candidate locks without installation
+        shell: bash
+        run: |
+          for tool in litellm mem0; do
+            python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$tool-report.json" -r "ci/p0/$tool.in"
+            python scripts/report_to_lock.py "$tool-report.json" "$tool-candidate.lock"
+            cat "$tool-candidate.lock"
+          done
