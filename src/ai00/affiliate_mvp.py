@@ -38,7 +38,7 @@ def research_batch(products, now):
         if item["price_vnd"] is not None:
             score+=30
         # Missing commercial evidence must not become invented revenue.
-        item.update({"evidence_score":score,"score_max":100,
+        item.update({"evidence_score":score,"score_max":70,
                      "opportunity_score":None,"missing":["verified commission","demand","competition"],
                      "source_verified":False})
         results.append(item)
