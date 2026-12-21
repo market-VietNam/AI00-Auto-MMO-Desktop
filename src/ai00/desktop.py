@@ -1,17 +1,78 @@
-"""Read-only offline desktop shell; no publishing or credential controls."""
+"""Single-user offline fixture UI. No platform access."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, filedialog
+import threading, queue, sqlite3, shutil, pathlib, hashlib
+from ai00 import audio_cache, cached_tts, local_media
+from ai00.security import Principal
 
 def main():
     root=tk.Tk()
     root.title("AI Auto MMO - Offline")
-    root.geometry("560x320")
+    root.geometry("620x360")
     frame=ttk.Frame(root,padding=20)
     frame.pack(fill="both",expand=True)
-    ttk.Label(frame,text="AI Auto MMO Vietnam",font=("Segoe UI",18)).pack(anchor="w")
-    ttk.Label(frame,text="Offline preview only / Manual review required").pack(anchor="w",pady=12)
-    ttk.Label(frame,text="Live API: OFF | Publishing: OFF | Paid services: OFF").pack(anchor="w")
-    ttk.Button(frame,text="Close",command=root.destroy).pack(anchor="e",pady=20)
+    status=tk.StringVar(value="Ready / manual review only")
+    ttk.Label(frame,text="AI Auto MMO Vietnam").pack(anchor="w")
+    ttk.Label(frame,text="Live API OFF | Publishing OFF | Paid OFF").pack(anchor="w")
+    ttk.Label(frame,textvariable=status).pack(anchor="w",pady=12)
+    progress=ttk.Progressbar(frame,mode="indeterminate")
+    progress.pack(fill="x")
+    events=queue.Queue()
+    stop=threading.Event()
+    worker=None
+    def work(target):
+        try:
+            def fence():
+                if stop.is_set():
+                    raise InterruptedError("Cancelled")
+            espeak,ffmpeg=shutil.which("espeak"),shutil.which("ffmpeg")
+            if not espeak or not ffmpeg:
+                raise RuntimeError("Missing local executables")
+            identity=dict(text="Xin chao Viet Nam",model_digest=hashlib.sha256(pathlib.Path(espeak).read_bytes()).hexdigest(),voice_digest=hashlib.sha256(b"vi-fixture").hexdigest(),settings=dict(sample_rate=24000,speed_percent=100))
+            with sqlite3.connect(":memory:") as db:
+                audio_cache.initialize(db)
+                p=Principal(frozenset(["fixture"]))
+                for _ in range(2):
+                    fence()
+                    audio,hit=cached_tts.synthesize(db,p,"fixture",identity=identity,local_synth=lambda t,s:local_media.speech(t,s,espeak=espeak,ffmpeg=ffmpeg,fence=fence))
+                video=local_media.render_fixture(audio,24000,ffmpeg=ffmpeg,fence=fence)
+                fence()
+                with open(target,"xb") as out:
+                    out.write(video)
+            events.put("Preview saved / cache hit: "+str(hit))
+        except Exception as exc:
+            events.put(type(exc).__name__)
+    def start():
+        nonlocal worker
+        target=filedialog.asksaveasfilename(defaultextension=".mp4",filetypes=[("MP4","*.mp4")])
+        if not target:
+            return
+        stop.clear()
+        generate.configure(state="disabled")
+        progress.start()
+        status.set("Generating offline fixture")
+        worker=threading.Thread(target=work,args=(target,))
+        worker.start()
+    def poll():
+        try:
+            status.set(events.get_nowait())
+            progress.stop()
+            generate.configure(state="normal")
+        except queue.Empty:
+            pass
+        root.after(100,poll)
+    def close():
+        stop.set()
+        if worker is not None and worker.is_alive():
+            root.after(100,close)
+        else:
+            root.destroy()
+    generate=ttk.Button(frame,text="Generate fixture",command=start)
+    generate.pack(pady=10)
+    ttk.Button(frame,text="Stop",command=stop.set).pack()
+    ttk.Label(frame,text="Temporary cache: cleared after each task").pack(pady=8)
+    root.protocol("WM_DELETE_WINDOW",close)
+    root.after(100,poll)
     root.mainloop()
 
 if __name__=="__main__":
