@@ -18,3 +18,12 @@ class ExtractionTests(unittest.TestCase):
                 g.reserve_mock(db,p,"outside","2026-12","page")
             with self.assertRaises(PermissionError):
                 g.extract_live()
+
+    def test_cache_scope(self):
+        with sqlite3.connect(":memory:") as db:
+            g.initialize(db)
+            p=Principal(frozenset(("a","b")))
+            first=g.cached_mock(db,p,"a","page","fixture")
+            self.assertEqual(first,g.cached_mock(db,p,"a","page","fixture"))
+            self.assertNotEqual(first,g.cached_mock(db,p,"b","page","fixture"))
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM extraction_reservations").fetchone()[0],2)
