@@ -1,7 +1,7 @@
 name: Core mock CI
 on:
   push:
-    branches: [feat/integration-v01, feat/a04-shared-memory]
+    branches: [feat/integration-v01, feat/a04-shared-memory, feat/mvp-affiliate]
 permissions:
   contents: read
 concurrency:
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           python --version
-          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03','test_memory','test_memory_access','test_security','test_dispatch','test_scheduler_gate']); assert suite.countTestCases()==18; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03','test_memory','test_memory_access','test_security','test_dispatch','test_scheduler_gate','test_affiliate_mvp']); assert suite.countTestCases()==20; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
       - name: Resolve candidate dependencies and audit before tests
         shell: bash
         run: |
