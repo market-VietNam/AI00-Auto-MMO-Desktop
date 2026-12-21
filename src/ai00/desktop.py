@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import threading, queue, sqlite3, shutil, pathlib, hashlib, os
 from contextlib import closing
-from ai00 import audio_cache, cached_tts, local_media
+from ai00 import audio_cache, cached_tts, local_media, profit_ledger
 from ai00.security import Principal
 from ai00.safe_output import save_video
 from ai00.profit_risk import assess
@@ -94,8 +94,21 @@ def main():
     ttk.Label(frame,text="Persistent fixture cache: 32 MiB audio payload limit").pack(pady=8)
     ttk.Button(frame,text="Cache usage",command=manage_cache).pack()
     ttk.Button(frame,text="Clear fixture cache",command=lambda:manage_cache(True)).pack()
-    assessment=assess(None,None,complete=False,risk_clear=False,sample_sufficient=False)
-    ttk.Label(frame,text="Profit: unverified | Risk: paused | Manual review required").pack(pady=8)
+    def refresh_profit():
+        if worker is not None and worker.is_alive():
+            return
+        try:
+            directory=pathlib.Path(os.environ.get("LOCALAPPDATA") or pathlib.Path.home()/".cache")/"AI00"/"fixture"
+            directory.mkdir(parents=True,exist_ok=True)
+            with closing(sqlite3.connect(directory/"profit.sqlite3",timeout=1)) as db:
+                profit_ledger.initialize(db)
+                ledger=profit_ledger.totals(db,Principal(frozenset(["fixture"])),"fixture")
+            assessment=assess(ledger["received_vnd"],ledger["cost_vnd"],complete=False,risk_clear=False,sample_sufficient=False)
+            status.set("Fixture VND: received=%s cost=%s reversal=%s | %s"%(ledger["received_vnd"],ledger["cost_vnd"],ledger["reversal_vnd"],assessment["decision"]))
+        except Exception as exc:
+            status.set(type(exc).__name__)
+    ttk.Button(frame,text="Refresh offline profit ledger",command=refresh_profit).pack()
+    ttk.Label(frame,text="Profit unverified / Manual review required").pack(pady=8)
     root.protocol("WM_DELETE_WINDOW",close)
     root.after(100,poll)
     root.mainloop()
