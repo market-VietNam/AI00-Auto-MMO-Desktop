@@ -2,7 +2,7 @@ name: Windows EXE candidate
 on:
   push:
     branches: [feat/platform-mock-registry]
-    paths: ['.github/workflows/windows-exe.yml', 'scripts/build_windows_exe.py']
+    paths: ['.github/workflows/windows-exe.yml', 'scripts/build_windows_exe.py', 'ci/pyinstaller-windows-py312.lock']
 permissions:
   contents: read
 jobs:
@@ -25,8 +25,7 @@ jobs:
           $build = 'build-env/Scripts/python.exe'
           & $audit -m pip install --require-hashes --only-binary=:all: -r ci/audit-windows-py312.lock
           & $audit -m pip_audit
-          & $build -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report builder.json pyinstaller==6.16.0
-          python scripts/report_to_lock.py builder.json builder.lock
+          Copy-Item ci/pyinstaller-windows-py312.lock builder.lock
           Get-Content builder.lock
           & $audit -m pip_audit -r builder.lock --require-hashes --disable-pip
           & $build -m pip install --require-hashes --only-binary=:all: -r builder.lock
