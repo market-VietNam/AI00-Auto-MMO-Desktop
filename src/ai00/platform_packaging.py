@@ -19,6 +19,6 @@ def validate(metadata, policy):
         if not isinstance(title, str) or not title.strip() or len(title) > policy['max_title_chars'] or any(ord(c) < 32 or ord(c) == 127 for c in title):
             errors.append('title')
         disclosure = metadata.get('disclosure')
-        if not isinstance(disclosure, str) or not disclosure.strip():
+        if not isinstance(disclosure, str) or not disclosure.strip() or any(ord(c) < 32 and c != "\n" or 127 <= ord(c) <= 159 for c in disclosure.replace("\r\n", "\n")):
             errors.append('disclosure')
     return {'metadata_valid': not errors, 'errors': errors, 'status': 'pending_human', 'publish_allowed': False, 'external_action_allowed': False}
