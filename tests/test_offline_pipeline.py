@@ -30,3 +30,23 @@ class OfflinePipelineTests(unittest.TestCase):
             self.assertIsNone(second["review"]["actual"]["net_vnd"])
             self.assertFalse(second["external_action_allowed"])
             self.assertEqual(second["status"],"pending_human")
+
+
+            from ai00.workspace_registry import initialize, bind
+            import uuid
+            initialize(db)
+            revision=bind(db,"a","mock","account-a",str(uuid.uuid4()))
+            policy=dict(workspace="a",revision=revision,platform="mock",account="account-a",
+                        allowed_hosts=["shop.example"],tracking_key="aff",expected_id="a")
+            metadata=dict(title="Water",description="Water bottle",hook="Look",cta="See",
+                          keywords=["water"],disclosure="Tiếp thị liên kết",
+                          affiliate_url="https://shop.example/item?aff=a")
+            package=dict(evidence={"source_verified":True},metadata=metadata)
+            bound=dict(args,content_package=package,affiliate_policy=policy,binding_revision=revision)
+            result=preview(db,p,"a",**bound)
+            self.assertTrue(result["content_quality"]["affiliate"]["structure_valid"])
+            self.assertFalse(result["content_quality"]["publish_allowed"])
+            self.assertFalse(result["external_action_allowed"])
+            with self.assertRaises(PermissionError):
+                preview(db,p,"a",**dict(bound,binding_revision="stale"))
+            self.assertEqual(len(calls),1)
