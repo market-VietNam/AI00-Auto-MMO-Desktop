@@ -4,6 +4,16 @@ from ai00.reconciliation import compare_transactions
 from ai00.cached_tts import synthesize
 
 def preview(db, principal, workspace, *, scenario, statement, identity, local_synth, content_package=None, affiliate_policy=None, binding_revision=None, platform_metadata=None, platform_policy=None):
+    if binding_revision is not None:
+        from ai00.platform_policy_store import load
+        stored = load(db, principal, workspace, binding_revision)
+        if platform_policy is not None and platform_policy != stored:
+            raise PermissionError("caller policy differs from stored policy")
+        if not isinstance(content_package, dict):
+            raise ValueError("missing bound content package")
+        if platform_metadata is None:
+            platform_metadata = content_package.get("metadata")
+        platform_policy = stored
     packaging = None
     if platform_metadata is not None or platform_policy is not None:
         from ai00.security import authorize
