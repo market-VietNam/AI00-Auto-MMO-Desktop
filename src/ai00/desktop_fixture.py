@@ -108,7 +108,7 @@ def fixture(shop, database=":memory:", fence=lambda: None):
         return report, second["video"]
 
 
-def desktop(database):
+def desktop(database, *, smoke=False):
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox
 
@@ -246,6 +246,19 @@ def desktop(database):
     selection.bind("<<ComboboxSelected>>", select)
     root.protocol("WM_DELETE_WINDOW", close)
     refresh()
+    if smoke:
+        try:
+            root.update_idletasks()
+            root.update()
+            if not root.winfo_viewable() or start.instate(['disabled']) or not save.instate(['disabled']):
+                raise RuntimeError('GUI initial state invalid')
+            shop.set(SHOPS[1])
+            refresh()
+            root.update()
+        finally:
+            root.destroy()
+        print('GUI_SMOKE_PASS')
+        return
     root.mainloop()
 
 
@@ -254,7 +267,15 @@ def main():
     parser.add_argument("--self-test", action="store_true", help="run local two-shop acceptance")
     parser.add_argument("--output", type=Path, help="create fixture-a MP4, never overwrite")
     parser.add_argument("--database", type=Path, default=Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "AI00-Offline" / "workspace.sqlite")
+    parser.add_argument("--gui-smoke", action="store_true")
     args = parser.parse_args()
+    if args.gui_smoke:
+        if args.self_test or args.output:
+            parser.error("GUI smoke must run alone")
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            desktop(Path(directory)/"workspace.sqlite", smoke=True)
+        return
     if args.self_test:
         reports = []
         for shop in SHOPS:
