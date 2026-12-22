@@ -57,3 +57,19 @@ def review_package(script, evidence, metadata, *, affiliate_policy):
     result["affiliate"] = link
     result["seo_marketing_verified"] = False
     return result
+
+
+def review_bound_package(db, principal, workspace, revision, script, evidence, metadata, *, affiliate_policy):
+    """Trusted supervisor supplies policy; metadata cannot select account identity."""
+    from ai00.security import authorize
+    from ai00.workspace_registry import read
+    authorize(principal, workspace)
+    platform, account, _, _ = read(db, workspace, revision)
+    if not isinstance(affiliate_policy, dict) or any(
+        affiliate_policy.get(key) != value for key, value in (
+            ("workspace", workspace), ("revision", revision),
+            ("platform", platform), ("account", account)
+        )
+    ):
+        raise PermissionError("affiliate policy binding mismatch")
+    return review_package(script, evidence, metadata, affiliate_policy=affiliate_policy)
