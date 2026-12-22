@@ -36,9 +36,13 @@ class OfflinePipelineTests(unittest.TestCase):
             import uuid
             initialize(db)
             revision=bind(db,"a","mock","account-a",str(uuid.uuid4()))
+            from ai00 import platform_policy_store
+            platform_policy_store.initialize(db)
+            platform_policy_store.install(db, p, "a", revision, dict(
+                width=1080, height=1920, max_duration_ms=60000, max_title_chars=80))
             policy=dict(workspace="a",revision=revision,platform="mock",account="account-a",
                         allowed_hosts=["shop.example"],tracking_key="aff",expected_id="a")
-            metadata=dict(title="Water",description="Water bottle",hook="Look",cta="See",
+            metadata=dict(width=1080,height=1920,duration_ms=3000,title="Water",description="Water bottle",hook="Look",cta="See",
                           keywords=["water"],disclosure="Tiếp thị liên kết",
                           affiliate_url="https://shop.example/item?aff=a")
             package=dict(evidence={"source_verified":True},metadata=metadata)
