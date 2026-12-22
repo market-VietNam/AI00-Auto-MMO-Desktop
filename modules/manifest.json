@@ -4,20 +4,202 @@
     {
       "id": "A01",
       "repository": "market-VietNam/AI01-Master-Orchestrator",
-      "status": "poc",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A02",
+      "repository": "market-VietNam/AI01-Task-Scheduler",
+      "status": "selected_unverified",
       "version": null
     },
     {
       "id": "A03",
-      "repository": null,
-      "status": "selection_pending",
+      "repository": "market-VietNam/AI01-Model-Gateway",
+      "status": "selected_unverified",
       "version": null
+    },
+    {
+      "id": "A04",
+      "repository": "market-VietNam/AI01-Shared-Memory",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A05",
+      "repository": "market-VietNam/AI01-Security-Observability",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A06",
+      "repository": "market-VietNam/AI02-Web-Search",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A07",
+      "repository": "market-VietNam/AI02-Web-Extraction",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A08",
+      "repository": "market-VietNam/AI07-Browser-Automation",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A09",
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A10",
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A11",
+      "repository": "market-VietNam/AI02-Trend-Research",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A12",
+      "repository": "market-VietNam/Auto-Research-in-sleep",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A13",
+      "repository": "market-VietNam/AI02-Customer-Competitor-Insight",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A14",
+      "repository": "market-VietNam/Auto-Research-in-sleep",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A15",
+      "repository": "market-VietNam/AI03-Opportunity-Scoring",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A16",
+      "repository": "market-VietNam/AI01-Master-Orchestrator",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A17",
+      "repository": "market-VietNam/AI01-Master-Orchestrator",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A18",
+      "repository": "market-VietNam/AI01-Model-Gateway",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A19",
+      "repository": "market-VietNam/AI04-Image-Production",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A20",
+      "repository": "market-VietNam/AI04-Image-Production",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A21",
+      "repository": "market-VietNam/AI04-Vietnamese-TTS",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A22",
+      "repository": "market-VietNam/AI04-Video-Editor",
+      "status": "selected_unverified",
+      "version": null,
+      "additional_repositories": [
+        "market-VietNam/AI04-Subtitle-Generator"
+      ]
+    },
+    {
+      "id": "A23",
+      "repository": "market-VietNam/AI05-Compliance-Quality-Gate",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A24",
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A25",
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A26",
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A27",
+      "repository": "market-VietNam/AI01-Task-Scheduler",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A28",
+      "repository": "market-VietNam/AI02-Data-Connector",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A29",
+      "repository": "market-VietNam/AI08-Profit-Analytics",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A30",
+      "repository": "market-VietNam/AI08-Experiment-Optimization",
+      "status": "selected_unverified",
+      "version": null
+    },
+    {
+      "id": "A31",
+      "repository": "market-VietNam/AI01-Master-Orchestrator",
+      "status": "selected_unverified",
+      "version": null,
+      "additional_repositories": [
+        "market-VietNam/AI01-Security-Observability"
+      ]
     }
   ],
   "policy": {
     "cloud_first": true,
     "ollama_optional": true,
     "monthly_cloud_budget_vnd": 300000,
-    "paid_enabled": false
+    "paid_enabled": false,
+    "live_api_enabled": false,
+    "target_workspaces": 20
   }
 }

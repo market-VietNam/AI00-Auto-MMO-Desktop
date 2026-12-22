@@ -15,7 +15,8 @@ class DispatchTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 dispatch.run_mock(db,p,a,lambda s:s)
             dispatch.set_stopped(db,False)
-            self.assertEqual(dispatch.run_mock(db,p,a,lambda s:s),a)
+            with self.assertRaises(PermissionError):
+                dispatch.run_mock(db,p,a,lambda s:self.fail('legacy callback'))
             dispatch.set_stopped(db,True)
             with self.assertRaises(PermissionError):
                 dispatch.run_mock(db,p,a,lambda s:s)

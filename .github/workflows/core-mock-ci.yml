@@ -1,7 +1,9 @@
 name: Core mock CI
 on:
   push:
-    branches: [feat/integration-v01, feat/a04-shared-memory, feat/mvp-affiliate]
+    branches: [feat/integration-v01, feat/a04-shared-memory, feat/mvp-affiliate, feat/platform-mock-registry]
+    paths-ignore:
+      - 'docs/MASTER_ROADMAP.md'
 permissions:
   contents: read
 concurrency:
@@ -35,7 +37,11 @@ jobs:
         shell: bash
         run: |
           python --version
-          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03','test_memory','test_memory_access','test_security','test_dispatch','test_scheduler_gate','test_affiliate_mvp','test_content_gate','test_free_llm']); assert suite.countTestCases()==27; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+          python -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_stores','test_a02','test_a03','test_memory','test_memory_access','test_security','test_dispatch','test_scheduler_gate','test_affiliate_mvp','test_affiliate_link','test_content_gate','test_free_llm','test_platform_mock','test_workspace_registry','test_binding_gate','test_bound_queue','test_worker_supervisor','test_extraction_gateway','test_cloud_mock','test_cloud_worker_mock','test_profit_risk','test_profit_ledger','test_product_scoring','test_mvp_review','test_audio_cache','test_reconciliation','test_cached_tts','test_offline_pipeline','test_desktop_workspace','test_portable_package','test_native_stop','test_cache_restart','test_cache_management']); assert suite.countTestCases()==69; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+      - name: Validate read-only Mobile status parser
+        run: node mobile/test-status.cjs
+      - name: Build source portable candidate
+        run: python scripts/package_portable.py ai00-offline-portable.zip
       - name: Resolve candidate dependencies and audit before tests
         shell: bash
         run: |
@@ -54,6 +60,8 @@ jobs:
           "$audit" -m pip_audit -r resolved.lock --require-hashes --disable-pip
           "$app" -m pip install --require-hashes --only-binary=:all: -r resolved.lock
           "$app" -m pip check
+          "$app" scripts/installed_sbom.py installed-core-sbom.json
+          cat installed-core-sbom.json
       - name: Integration and consumer tests
         shell: bash
         env:
@@ -62,3 +70,28 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then app=.app-venv/bin/python; else app=.app-venv/Scripts/python.exe; fi
           "$app" -c "import sys,unittest; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('tests').resolve()),*[str(p.resolve()) for p in Path('modules-ci').glob('*/ai_auto_mmo')]]; suite=unittest.defaultTestLoader.loadTestsFromNames(['test_integration','test_huey_consumer','test_safe_consumer','test_encrypted_backup']); assert suite.countTestCases()==6; sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())"
+
+      - name: Resolve isolated P0 candidate locks without installation
+        shell: bash
+        run: |
+          failed=0
+          for tool in mem0 litellm; do
+            python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$tool-report.json" -r "ci/p0/$tool.in" || { echo "Resolution blocked: $tool"; failed=1; continue; }
+            python scripts/report_to_lock.py "$tool-report.json" "$tool-candidate.lock"
+            cat "$tool-candidate.lock"
+          done
+          exit "$failed"
+
+      - name: Audit saved Mem0 candidate lock
+        if: always()
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; lock=ci/p0/mem0-ubuntu-candidate.lock; else audit=.audit-venv/Scripts/python.exe; lock=ci/p0/mem0-windows-candidate.lock; fi
+          "$audit" -m pip_audit -r "$lock" --require-hashes --disable-pip
+
+      - name: Audit resolved LiteLLM candidate without installation
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then audit=.audit-venv/bin/python; else audit=.audit-venv/Scripts/python.exe; fi
+          test -s litellm-candidate.lock
+          "$audit" -m pip_audit -r litellm-candidate.lock --require-hashes --disable-pip

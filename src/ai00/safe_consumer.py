@@ -1,7 +1,7 @@
 from contextlib import closing
 import sqlite3
 from huey import SqliteHuey, crontab
-from ai00.scheduler_gate import tick
+from ai00.bound_queue import tick
 
 def build(huey_path, ledger_path, principal, handler):
     """Trusted local mock worker. No external side effects."""

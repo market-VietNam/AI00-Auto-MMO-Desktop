@@ -1,0 +1,42 @@
+name: Windows EXE candidate
+on:
+  push:
+    branches: [feat/platform-mock-registry]
+    paths: ['.github/workflows/windows-exe.yml', 'scripts/build_windows_exe.py', 'ci/pyinstaller-windows-py312.lock']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Resolve and audit candidate wheels
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -c "import sys; assert sys.version_info[:2] == (3,12)"
+          python -m venv audit-env
+          python -m venv build-env
+          $audit = 'audit-env/Scripts/python.exe'
+          $build = 'build-env/Scripts/python.exe'
+          & $audit -m pip install --require-hashes --only-binary=:all: -r ci/audit-windows-py312.lock
+          & $audit -m pip_audit
+          Copy-Item ci/pyinstaller-windows-py312.lock builder.lock
+          Get-Content builder.lock
+          & $audit -m pip_audit -r builder.lock --require-hashes --disable-pip
+          & $build -m pip install --require-hashes --only-binary=:all: -r builder.lock
+          & $build -m pip check
+          & $build scripts/build_windows_exe.py --approved-version 6.16.0 --output candidate
+      - name: Verify bundle hashes
+        shell: pwsh
+        run: |
+          foreach ($line in Get-Content candidate/SHA256SUMS.txt) {
+            $parts = $line -split '  ',2
+            $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path 'candidate/dist/AI00-Offline' $parts[1])).Hash
+            if ($actual -ne $parts[0]) { throw 'Hash mismatch' }
+          }
+          Get-Content candidate/SHA256SUMS.txt
