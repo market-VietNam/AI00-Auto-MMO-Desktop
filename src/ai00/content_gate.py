@@ -12,7 +12,7 @@ def review(script, evidence):
         flags.append("potential_unsubstantiated_claim")
     if re.search(r"\d",script):
         flags.append("numeric_claim_requires_verification")
-    if not evidence.get("source_verified",False):
+    if evidence.get("source_verified") is not True:
         flags.append("unverified_source")
     return {"script":script,"flags":flags,"status":"manual_review",
             "publish_allowed":False,
