@@ -9,6 +9,18 @@ def preview(db, principal, workspace, *, scenario, statement, identity, local_sy
         from ai00.security import authorize
         from ai00.platform_packaging import validate
         authorize(principal, workspace)
+        if binding_revision is not None or content_package is not None or affiliate_policy is not None:
+            from ai00.workspace_registry import read
+            platform, account, _, _ = read(db, workspace, binding_revision)
+            if not isinstance(platform_policy, dict) or any(
+                platform_policy.get(key) != value for key, value in (
+                    ("workspace", workspace), ("revision", binding_revision),
+                    ("platform", platform), ("account", account)
+                )
+            ):
+                raise PermissionError("platform policy binding mismatch")
+            if not isinstance(content_package, dict) or platform_metadata != content_package.get("metadata"):
+                raise ValueError("platform metadata differs from content package")
         packaging = validate(platform_metadata, platform_policy)
         if not packaging["metadata_valid"]:
             raise ValueError("invalid platform metadata: " + ", ".join(packaging["errors"]))
