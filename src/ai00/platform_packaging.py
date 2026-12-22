@@ -16,7 +16,7 @@ def validate(metadata, policy):
         if not positive(duration) or duration > policy['max_duration_ms']:
             errors.append('duration_ms')
         title = metadata.get('title')
-        if not isinstance(title, str) or not title.strip() or len(title) > policy['max_title_chars'] or any(ord(c) < 32 or ord(c) == 127 for c in title):
+        if not isinstance(title, str) or not title.strip() or len(title) > policy['max_title_chars'] or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in title):
             errors.append('title')
         disclosure = metadata.get('disclosure')
         if not isinstance(disclosure, str) or not disclosure.strip() or any(ord(c) < 32 and c != "\n" or 127 <= ord(c) <= 159 for c in disclosure.replace("\r\n", "\n")):
