@@ -22,3 +22,38 @@ def generate(evidence, generator):
     """Injected trusted model adapter; no credentials or network by default."""
     brief={"product":evidence["product"],"instruction":"Viết kịch bản tiếng Việt ngắn, không tự thêm công dụng, giá, doanh số hoặc cam kết. Chỉ dùng thông tin được cung cấp."}
     return review(generator(brief),evidence)
+
+
+def review_package(script, evidence, metadata, *, affiliate_policy):
+    """Offline heuristic review. Policy must come from trusted account configuration."""
+    from ai00.affiliate_link import validate
+    result = review(script, evidence)
+    flags = result["flags"]
+    if not isinstance(metadata, dict):
+        metadata = {}
+    for field, limit in (("title", 150), ("description", 3000), ("hook", 300), ("cta", 300)):
+        value = metadata.get(field)
+        if not isinstance(value, str) or not value.strip() or len(value) > limit:
+            flags.append("invalid_" + field)
+        elif RISK.search(unicodedata.normalize("NFC", value)) or re.search(r"\d", value):
+            flags.append("claim_review_" + field)
+    keywords = metadata.get("keywords")
+    if not isinstance(keywords, list) or not 1 <= len(keywords) <= 20 or any(
+        not isinstance(k, str) or not k.strip() or len(k) > 100 for k in keywords
+    ):
+        flags.append("invalid_keywords")
+    disclosure = metadata.get("disclosure")
+    if not isinstance(disclosure, str) or "tiếp thị liên kết" not in unicodedata.normalize("NFC", disclosure).casefold():
+        flags.append("missing_affiliate_disclosure")
+    link = {"structure_valid": False, "live_verified": False, "publish_allowed": False, "error": "invalid_policy"}
+    if isinstance(affiliate_policy, dict):
+        hosts = affiliate_policy.get("allowed_hosts")
+        if isinstance(hosts, (set, frozenset, list, tuple)) and hosts and all(isinstance(h, str) and h for h in hosts):
+            link = validate(metadata.get("affiliate_url"), allowed_hosts=hosts,
+                            tracking_key=affiliate_policy.get("tracking_key"),
+                            expected_id=affiliate_policy.get("expected_id"))
+    if not link["structure_valid"]:
+        flags.append("invalid_affiliate_link")
+    result["affiliate"] = link
+    result["seo_marketing_verified"] = False
+    return result
