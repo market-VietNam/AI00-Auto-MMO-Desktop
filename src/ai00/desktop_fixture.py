@@ -33,7 +33,8 @@ SCENARIO = dict(commission_vnd=15000, conversion_bps=200,
 
 
 def binaries():
-    paths = {name: shutil.which(name) for name in ("espeak", "ffmpeg")}
+    paths = {"espeak": shutil.which("espeak") or shutil.which("espeak-ng"),
+             "ffmpeg": shutil.which("ffmpeg")}
     if not all(paths.values()):
         raise RuntimeError("Install approved local eSpeak and FFmpeg first")
     return {key: str(Path(value).resolve()) for key, value in paths.items()}
