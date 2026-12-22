@@ -8,6 +8,7 @@ Acceptance: two shops isolated, real media decodes, repeat cache hits, no
 external authority; rollback: remove this additive module.
 """
 import argparse
+import uuid
 import os
 import hashlib
 import json
@@ -20,7 +21,7 @@ import threading
 import time
 from contextlib import closing
 
-from ai00 import audio_cache, profit_ledger
+from ai00 import audio_cache, profit_ledger, workspace_registry, platform_policy_store
 from ai00.cached_tts import synthesize
 from ai00.local_media import speech
 from ai00.media_preview import generate
@@ -57,7 +58,22 @@ def fixture(shop, database=":memory:", fence=lambda: None):
         profit_ledger.initialize(db)
         for row in statement:
             profit_ledger.record(db, principal, shop, row["event_id"], row["kind"], row["amount"])
-        args = dict(scenario=SCENARIO, statement=statement, identity=identity, fence=fence, **tools)
+        workspace_registry.initialize(db)
+        platform_policy_store.initialize(db)
+        account = "account-" + shop
+        row = db.execute("SELECT revision FROM workspace_bindings WHERE workspace=?", (shop,)).fetchone()
+        if row is None:
+            revision = workspace_registry.bind(db, shop, "mock", account, str(uuid.uuid4()))
+            platform_policy_store.install(db, principal, shop, revision, dict(width=1080, height=1920, max_duration_ms=60000, max_title_chars=80))
+        else:
+            revision = row[0]
+        platform, bound_account, _, enabled = workspace_registry.read(db, shop, revision)
+        if (platform, bound_account, enabled) != ("mock", account, 0):
+            raise PermissionError("fixture binding mismatch")
+        metadata = dict(width=1080, height=1920, duration_ms=3000, title="Offline fixture", description="Synthetic demo", hook="Demo", cta="Review", keywords=["fixture"], disclosure="Affiliate fixture", affiliate_url="https://shop.example/item?aff=" + shop)
+        package = dict(evidence={"source_verified": False}, metadata=metadata)
+        affiliate = dict(workspace=shop, revision=revision, platform="mock", account=account, allowed_hosts=["shop.example"], tracking_key="aff", expected_id=shop)
+        args = dict(binding_revision=revision, content_package=package, affiliate_policy=affiliate, scenario=SCENARIO, statement=statement, identity=identity, fence=fence, **tools)
         t = time.perf_counter()
         fence()
         first = generate(db, principal, shop, **args)
@@ -115,7 +131,13 @@ def desktop(database, *, smoke=False):
     workspace = Workspace(database)
     root = tk.Tk()
     root.title("AI Auto MMO | Offline workspace")
-    root.geometry("740x520")
+    root.geometry("860x600")
+    root.configure(bg="#f5f5f7")
+    style = ttk.Style(root)
+    style.theme_use("clam")
+    style.configure("TLabel", background="#f5f5f7", foreground="#86868b", font=("TkDefaultFont", 11))
+    style.configure("TButton", padding=8, background="#ffffff", foreground="#d92332")
+    style.map("TButton", foreground=[("disabled", "#86868b")])
     shop = tk.StringVar(value=SHOPS[0])
     principal = Principal(frozenset(SHOPS))
     ttk.Label(root, text="Fixture data only. No live APIs, posting or paid services.").pack(pady=10)
