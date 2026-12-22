@@ -28,6 +28,10 @@ def main():
     bundle = out/"dist"/"AI00-Offline"
     exe = bundle/"AI00-Offline.exe"
     subprocess.run([str(exe),"--help"],check=True,timeout=30)
+    smoke = subprocess.run([str(exe),"--gui-smoke"],check=True,timeout=30,capture_output=True,text=True)
+    if "GUI_SMOKE_PASS" not in smoke.stdout.splitlines():
+        raise RuntimeError("GUI smoke marker missing")
+    print(smoke.stdout)
     with (out/"SHA256SUMS.txt").open("x",encoding="utf-8") as manifest:
         for p in sorted(bundle.rglob("*")):
             if p.is_file():
